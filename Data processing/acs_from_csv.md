@@ -59,15 +59,20 @@ acs_files
 read_acs_table = function(path) {
 
   read_csv(path, col_types = cols(.default = col_character())) |>
-    rename(GEO_ID = 1) |>             # first column, in case of a byte-order mark
+    rename(GEO_ID = 1) |> 
     slice(-1) |>
     select(GEO_ID, matches("^B\\d{5}_\\d{3}E$"))
 }
 
+acs_tables = map(acs_files, read_acs_table)
+
+stopifnot(length(acs_tables) == 4)
+
 acs_raw =
-  acs_files |>
-  map(read_acs_table) |>
-  reduce(left_join, by = "GEO_ID")
+  acs_tables[[1]] |>
+  left_join(acs_tables[[2]], by = "GEO_ID") |>
+  left_join(acs_tables[[3]], by = "GEO_ID") |>
+  left_join(acs_tables[[4]], by = "GEO_ID")
 
 acs_vars = c(
   population        = "B01003_001E",
@@ -77,8 +82,7 @@ acs_vars = c(
   poverty_universe  = "B17001_001E",
   poverty_below     = "B17001_002E")
 
-# Stop if a table is missing
-acs_vars[!acs_vars %in% names(acs_raw)]   # should be empty
+acs_vars[!acs_vars %in% names(acs_raw)]
 ```
 
     ## named character(0)

@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+
+
+<title>Are Heat Complaints Handled Differently in Lower-Income Neighborhoods?</title>
+
+<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/flatly.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
+<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet" />
+<script src="site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<script src="site_libs/plotly-binding-4.12.1/plotly.js"></script>
+<script src="site_libs/typedarray-0.1/typedarray.min.js"></script>
+<link href="site_libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet" />
+<script src="site_libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
+<link href="site_libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet" />
+<script src="site_libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
+<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
+
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">Cold Apartments</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="rq3.html">Complaint Handling</a>
+</li>
+<li>
+  <a href="about.html">About</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li>
+  <a href="https://github.com/KrisePeng/P8105_Final_Project">
+    <span class="fa fa-github fa-lg"></span>
+     
+  </a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
+
+
+<h1 class="title toc-ignore">Are Heat Complaints Handled Differently in
+Lower-Income Neighborhoods?</h1>
+
+</div>
+
+
+<p>When a tenant reports no heat, 311 passes the complaint to the NYC
+Department of Housing Preservation and Development (HPD), which closes
+it after contacting the tenant, inspecting, or failing to get in. We
+asked whether complaints from lower-income neighborhoods are closed more
+slowly, or more often without an inspection result, than complaints from
+higher-income neighborhoods.</p>
+<p><strong>Short answer:</strong> no. In the raw data, complaints from
+the lowest-income neighborhoods were closed <em>faster</em> and less
+often because HPD could not get in. Most of that advantage disappears
+once we account for building size and other complaint characteristics,
+but we found no sign that lower-income neighborhoods were handled worse,
+including during the record 2025-26 season.</p>
+<div id="data-and-approach" class="section level2">
+<h2>Data and approach</h2>
+<ul>
+<li><strong>Complaints:</strong> 1,484,130 HEAT/HOT WATER requests to
+311 from October 2020 to May 2026.</li>
+<li><strong>How each complaint was closed:</strong> HPD’s closing
+message (<code>resolution_description</code>) has only 31 distinct
+texts. We grouped them into closure types: heat restored, duplicate of
+an open complaint, no access, inspected with or without a violation, and
+a few smaller groups.</li>
+<li><strong>Neighborhood income:</strong> median household income for
+each ZIP Code Tabulation Area (ACS 2020-2024). We split the 178 ZCTAs
+with at least 100 renter households into five equal groups, from Q1
+(lowest income, $24,000-62,000) to Q5 (highest, above $126,000).</li>
+<li><strong>Building size:</strong> residential units from PLUTO,
+matched by BBL for 98% of complaints.</li>
+</ul>
+</div>
+<div id="lower-income-neighborhoods-file-most-complaints"
+class="section level2">
+<h2>Lower-income neighborhoods file most complaints</h2>
+<pre class="r"><code>rq3_income |&gt;
+  count(income_q) |&gt;
+  mutate(pct = n / sum(n)) |&gt;
+  ggplot(aes(x = income_q, y = pct, fill = income_q)) +
+  geom_col(show.legend = FALSE) +
+  geom_text(aes(label = scales::percent(pct, accuracy = 0.1)), vjust = -0.4) +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 0.5)) +
+  scale_fill_viridis_d(end = 0.9) +
+  labs(x = &quot;Neighborhood income quintile&quot;, y = &quot;Share of all heat complaints&quot;)</code></pre>
+<p><img src="rq3_files/figure-html/share-1.png" alt="" width="90%" /></p>
+<p>Each quintile holds one fifth of the city’s neighborhoods, but Q1
+neighborhoods filed 45.6% of all heat complaints, almost seven times as
+many as Q5. Their complaints also come from larger buildings (median 47
+residential units, compared with 20 in Q5).</p>
+</div>
+<div id="closure-time-lower-income-complaints-closed-faster"
+class="section level2">
+<h2>Closure time: lower-income complaints closed faster</h2>
+<pre class="r"><code>season_plot =
+  rq3_closed |&gt;
+  group_by(season, income_q) |&gt;
+  summarize(median_days = median(days), n = n(), .groups = &quot;drop&quot;) |&gt;
+  mutate(text = str_c(income_q, &quot;&lt;br&gt;&quot;, season, &quot;&lt;br&gt;Median: &quot;,
+                      round(median_days, 2), &quot; days&lt;br&gt;n = &quot;,
+                      scales::comma(n))) |&gt;
+  ggplot(aes(x = season, y = median_days, color = income_q, group = income_q, text = text)) +
+  geom_line() +
+  geom_point() +
+  scale_color_viridis_d(end = 0.9) +
+  labs(x = NULL, y = &quot;Median days to closure&quot;, color = &quot;Income quintile&quot;)
+
+ggplotly(season_plot, tooltip = &quot;text&quot;)</code></pre>
+<div class="plotly html-widget html-fill-item" id="htmlwidget-dc1754476e470a74cae7" style="width:90%;height:480px;"></div>
+<script type="application/json" data-for="htmlwidget-dc1754476e470a74cae7">{"x":{"data":[{"x":[1,2,3,4,5,6],"y":[2.0717476851851853,1.7859490740740742,1.7736284722222222,1.4035532407407407,1.666585648148148,1.6479398148148148],"text":["Q1 (lowest)<br>2020-21<br>Median: 2.07 days<br>n = 81,649","Q1 (lowest)<br>2021-22<br>Median: 1.79 days<br>n = 102,891","Q1 (lowest)<br>2022-23<br>Median: 1.77 days<br>n = 104,536","Q1 (lowest)<br>2023-24<br>Median: 1.4 days<br>n = 105,871","Q1 (lowest)<br>2024-25<br>Median: 1.67 days<br>n = 124,322","Q1 (lowest)<br>2025-26<br>Median: 1.65 days<br>n = 147,922"],"type":"scatter","mode":"lines+markers","line":{"width":1.8897637795275593,"color":"rgba(68,1,84,1)","dash":"solid"},"hoveron":"points","name":"Q1 (lowest)","legendgroup":"Q1 (lowest)","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(68,1,84,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(68,1,84,1)"}},"frame":null},{"x":[1,2,3,4,5,6],"y":[2.1842708333333332,2.0633333333333335,1.8827893518518517,1.4655613425925926,1.7511111111111111,1.7507407407407409],"text":["Q2<br>2020-21<br>Median: 2.18 days<br>n = 49,769","Q2<br>2021-22<br>Median: 2.06 days<br>n = 59,716","Q2<br>2022-23<br>Median: 1.88 days<br>n = 58,285","Q2<br>2023-24<br>Median: 1.47 days<br>n = 63,182","Q2<br>2024-25<br>Median: 1.75 days<br>n = 76,977","Q2<br>2025-26<br>Median: 1.75 days<br>n = 92,430"],"type":"scatter","mode":"lines+markers","line":{"width":1.8897637795275593,"color":"rgba(62,75,137,1)","dash":"solid"},"hoveron":"points","name":"Q2","legendgroup":"Q2","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(62,75,137,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(62,75,137,1)"}},"frame":null},{"x":[1,2,3,4,5,6],"y":[2.2636458333333334,2.0359606481481478,1.8521874999999999,1.4073148148148149,1.7864467592592594,1.8837789351851852],"text":["Q3<br>2020-21<br>Median: 2.26 days<br>n = 23,841","Q3<br>2021-22<br>Median: 2.04 days<br>n = 29,430","Q3<br>2022-23<br>Median: 1.85 days<br>n = 31,118","Q3<br>2023-24<br>Median: 1.41 days<br>n = 33,349","Q3<br>2024-25<br>Median: 1.79 days<br>n = 37,383","Q3<br>2025-26<br>Median: 1.88 days<br>n = 43,156"],"type":"scatter","mode":"lines+markers","line":{"width":1.8897637795275593,"color":"rgba(37,132,142,1)","dash":"solid"},"hoveron":"points","name":"Q3","legendgroup":"Q3","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(37,132,142,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(37,132,142,1)"}},"frame":null},{"x":[1,2,3,4,5,6],"y":[2.343321759259259,2.114236111111111,1.9413020833333332,1.5208217592592594,1.8506597222222221,1.9896296296296294],"text":["Q4<br>2020-21<br>Median: 2.34 days<br>n = 11,991","Q4<br>2021-22<br>Median: 2.11 days<br>n = 15,765","Q4<br>2022-23<br>Median: 1.94 days<br>n = 15,728","Q4<br>2023-24<br>Median: 1.52 days<br>n = 16,599","Q4<br>2024-25<br>Median: 1.85 days<br>n = 18,607","Q4<br>2025-26<br>Median: 1.99 days<br>n = 22,441"],"type":"scatter","mode":"lines+markers","line":{"width":1.8897637795275593,"color":"rgba(56,185,119,1)","dash":"solid"},"hoveron":"points","name":"Q4","legendgroup":"Q4","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(56,185,119,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(56,185,119,1)"}},"frame":null},{"x":[1,2,3,4,5,6],"y":[2.1551273148148149,2.2301331018518518,2.0818113425925926,1.6980844907407406,2.0444444444444443,1.9415046296296297],"text":["Q5 (highest)<br>2020-21<br>Median: 2.16 days<br>n = 10,948","Q5 (highest)<br>2021-22<br>Median: 2.23 days<br>n = 14,608","Q5 (highest)<br>2022-23<br>Median: 2.08 days<br>n = 15,282","Q5 (highest)<br>2023-24<br>Median: 1.7 days<br>n = 16,132","Q5 (highest)<br>2024-25<br>Median: 2.04 days<br>n = 18,854","Q5 (highest)<br>2025-26<br>Median: 1.94 days<br>n = 24,649"],"type":"scatter","mode":"lines+markers","line":{"width":1.8897637795275593,"color":"rgba(187,223,39,1)","dash":"solid"},"hoveron":"points","name":"Q5 (highest)","legendgroup":"Q5 (highest)","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(187,223,39,1)","opacity":1,"size":5.6692913385826778,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(187,223,39,1)"}},"frame":null}],"layout":{"margin":{"t":23.305936073059364,"r":7.3059360730593621,"b":22.648401826484022,"l":43.105022831050242},"paper_bgcolor":"rgba(255,255,255,1)","font":{"color":"rgba(0,0,0,1)","family":"","size":14.611872146118724},"xaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[0.40000000000000002,6.5999999999999996],"tickmode":"array","ticktext":["2020-21","2021-22","2022-23","2023-24","2024-25","2025-26"],"tickvals":[1,2,3,3.9999999999999996,5,6],"categoryorder":"array","categoryarray":["2020-21","2021-22","2022-23","2023-24","2024-25","2025-26"],"nticks":null,"ticks":"","tickcolor":null,"ticklen":3.6529680365296811,"tickwidth":0,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"","size":11.68949771689498},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0.66417600664176002,"zeroline":false,"anchor":"y","title":{"text":"","font":{"color":"rgba(0,0,0,1)","family":"","size":14.611872146118724}},"hoverformat":".2f"},"yaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[1.3565648148148148,2.3903101851851849],"tickmode":"array","ticktext":["1.4","1.6","1.8","2.0","2.2"],"tickvals":[1.4000000000000001,1.6000000000000001,1.8000000000000003,2,2.2000000000000002],"categoryorder":"array","categoryarray":["1.4","1.6","1.8","2.0","2.2"],"nticks":null,"ticks":"","tickcolor":null,"ticklen":3.6529680365296811,"tickwidth":0,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"","size":11.689497716894984},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0.66417600664176002,"zeroline":false,"anchor":"x","title":{"text":"Median days to closure","font":{"color":"rgba(0,0,0,1)","family":"","size":14.611872146118724}},"hoverformat":".2f"},"shapes":[],"showlegend":true,"legend":{"bgcolor":null,"bordercolor":null,"borderwidth":0,"font":{"color":"rgba(0,0,0,1)","family":"","size":11.68949771689498},"orientation":"h","x":0.5,"y":-0.14999999999999999,"xanchor":"center","yanchor":"top","title":{"text":"Income quintile","font":{"color":"rgba(0,0,0,1)","family":"","size":14.611872146118724}}},"hovermode":"closest","barmode":"relative"},"config":{"doubleClick":"reset","modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"source":"A","attrs":{"3a142cae19be":{"x":{},"y":{},"colour":{},"text":{},"type":"scatter"},"3a14463bed":{"x":{},"y":{},"colour":{},"text":{}}},"cur_data":"3a142cae19be","visdat":{"3a142cae19be":["function (y) ","x"],"3a14463bed":["function (y) ","x"]},"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+<p>In every season, the median Q1 complaint closed sooner than the
+median Q5 complaint. Over all six seasons, the median was 1.70 days in
+Q1 and 2.00 days in Q5, and 81% of Q1 complaints closed within three
+days, compared with 74% in Q5.</p>
+</div>
+<div id="closure-type-fewer-no-access-closures-in-lower-income-areas"
+class="section level2">
+<h2>Closure type: fewer “no access” closures in lower-income areas</h2>
+<pre class="r"><code>rq3_income |&gt;
+  count(income_q, res_group) |&gt;
+  group_by(income_q) |&gt;
+  mutate(pct = n / sum(n)) |&gt;
+  ggplot(aes(x = income_q, y = pct, fill = res_group)) +
+  geom_col() +
+  scale_y_continuous(labels = scales::percent) +
+  scale_fill_viridis_d() +
+  labs(x = &quot;Neighborhood income quintile&quot;, y = &quot;Share of complaints&quot;, fill = &quot;Closure type&quot;)</code></pre>
+<p><img src="rq3_files/figure-html/closure-type-1.png" alt="" width="90%" /></p>
+<p>In every income group, only 4-5% of complaints ended with a violation
+issued. The clearest difference is in no-access closures: 12.3% of Q1
+complaints compared with 19.4% of Q5 complaints.</p>
+</div>
+<div id="building-size-explains-much-of-the-difference"
+class="section level2">
+<h2>Building size explains much of the difference</h2>
+<pre class="r"><code>rq3_income |&gt;
+  filter(!is.na(size)) |&gt;
+  group_by(size) |&gt;
+  summarize(
+    `No access` = mean(res_cat == &quot;no_access&quot;),
+    Duplicate = mean(res_cat == &quot;duplicate&quot;),
+    `Violation issued` = mean(res_cat == &quot;violation&quot;)) |&gt;
+  pivot_longer(-size, names_to = &quot;closure&quot;, values_to = &quot;pct&quot;) |&gt;
+  ggplot(aes(x = size, y = pct, color = closure, group = closure)) +
+  geom_line() +
+  geom_point() +
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = &quot;Residential units in building&quot;, y = &quot;Share of complaints&quot;, color = NULL)</code></pre>
+<p><img src="rq3_files/figure-html/size-1.png" alt="" width="90%" /></p>
+<p>Small buildings are harder to get into: almost a third of complaints
+from buildings with 1-5 units close as “no access”, against about 10% in
+buildings with 50 or more units. Large buildings generate many duplicate
+complaints about the same building-wide outage. Because higher-income
+neighborhoods have smaller buildings, a fair comparison has to hold
+building size constant.</p>
+</div>
+<div id="regression-models" class="section level2">
+<h2>Regression models</h2>
+<p>We fit one linear model (log of hours to closure) and four logistic
+models (closed within 3 days, closed as duplicate, closed as no access,
+violation issued). Each compares Q1-Q4 with Q5, first with income alone
+and then adjusting for season, month, complaint scope (one apartment or
+whole building), problem type, borough, how the complaint was filed, and
+building size.</p>
+<pre class="r"><code>model_results |&gt;
+  mutate(
+    model = fct_relevel(model, &quot;Unadjusted&quot;),
+    income_q = fct_rev(factor(income_q, levels = c(&quot;Q1 (lowest)&quot;, &quot;Q2&quot;, &quot;Q3&quot;, &quot;Q4&quot;))),
+    label = fct_inorder(label)) |&gt;
+  ggplot(aes(x = ratio, y = income_q, color = model)) +
+  geom_vline(xintercept = 1, linetype = &quot;dashed&quot;, color = &quot;grey50&quot;) +
+  geom_pointrange(aes(xmin = low, xmax = high), position = position_dodge(width = 0.5)) +
+  facet_wrap(~ label, scales = &quot;free_x&quot;, ncol = 3) +
+  scale_color_manual(values = c(Unadjusted = &quot;grey60&quot;, Adjusted = &quot;#2c7fb8&quot;)) +
+  labs(x = &quot;Ratio compared with Q5 (highest income)&quot;, y = NULL, color = NULL)</code></pre>
+<p><img src="rq3_files/figure-html/models-1.png" alt="" width="90%" /></p>
+<pre class="r"><code>model_results |&gt;
+  filter(income_q == &quot;Q1 (lowest)&quot;) |&gt;
+  mutate(est = str_c(round(ratio, 2), &quot; (&quot;, round(low, 2), &quot;, &quot;, round(high, 2), &quot;)&quot;)) |&gt;
+  select(Outcome = label, model, est) |&gt;
+  pivot_wider(names_from = model, values_from = est) |&gt;
+  knitr::kable(caption = &quot;Q1 (lowest income) compared with Q5: ratio (95% CI)&quot;)</code></pre>
+<table>
+<caption>Q1 (lowest income) compared with Q5: ratio (95% CI)</caption>
+<thead>
+<tr class="header">
+<th align="left">Outcome</th>
+<th align="left">Unadjusted</th>
+<th align="left">Adjusted</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Hours to closure (ratio)</td>
+<td align="left">0.83 (0.83, 0.84)</td>
+<td align="left">0.97 (0.97, 0.98)</td>
+</tr>
+<tr class="even">
+<td align="left">Closed within 3 days (OR)</td>
+<td align="left">1.55 (1.53, 1.58)</td>
+<td align="left">1.05 (1.03, 1.07)</td>
+</tr>
+<tr class="odd">
+<td align="left">Closed as duplicate (OR)</td>
+<td align="left">0.9 (0.89, 0.92)</td>
+<td align="left">1.05 (1.03, 1.07)</td>
+</tr>
+<tr class="even">
+<td align="left">Closed as no access (OR)</td>
+<td align="left">0.59 (0.58, 0.6)</td>
+<td align="left">0.86 (0.85, 0.88)</td>
+</tr>
+<tr class="odd">
+<td align="left">Violation issued (OR)</td>
+<td align="left">1.03 (1, 1.06)</td>
+<td align="left">1.13 (1.09, 1.17)</td>
+</tr>
+</tbody>
+</table>
+<p>After adjustment:</p>
+<ul>
+<li><strong>Closure time:</strong> Q1 complaints took about 3% less time
+than Q5 complaints (ratio 0.97), down from 17% less before adjustment.
+About 85% of the raw gap is explained by building size and the other
+controls. Q2-Q4 were also slightly faster than Q5 (4-8%).</li>
+<li><strong>No access:</strong> Q1 complaints were still less likely to
+close as no access (odds ratio 0.86).</li>
+<li><strong>Violations:</strong> Q1 complaints were slightly more likely
+to end with a violation (odds ratio 1.13).</li>
+<li><strong>Duplicates:</strong> the raw advantage for Q1 reverses
+slightly (odds ratio 1.05); Q2 and Q3 complaints were the most likely to
+be closed as duplicates (odds ratio 1.22).</li>
+</ul>
+<p>Two checks support these results. Refitting the closure-time model by
+season shows the Q1-Q5 difference stayed within a few percent in every
+season, with Q1 about 5% faster than Q5 in 2025-26, so the record season
+did not open a gap against lower-income areas. Open complaints, which
+have no closure time, were most common in Q1 in 2025-26; refitting the
+model on 2020-21 to 2023-24, when almost every complaint was closed,
+gives nearly the same Q1 estimate (ratio 0.985).</p>
+</div>
+<div id="limitations" class="section level2">
+<h2>Limitations</h2>
+<ul>
+<li><strong>Closed is not the same as fixed.</strong> A complaint can
+close quickly as a duplicate or after a phone call. Our measures
+describe HPD’s process, not whether tenants got their heat back.</li>
+<li><strong>Neighborhood, not household, income.</strong> Income is
+measured for the ZIP Code Tabulation Area, not for the person who
+complained.</li>
+<li><strong>Too-narrow confidence intervals.</strong> Complaints from
+the same building are not independent, and our intervals ignore this.
+With 1.4 million complaints, the size of the differences matters more
+than their statistical significance.</li>
+<li><strong>Associations only.</strong> These models do not show why
+handling differs; borough offices, building owners, and tenants’ ability
+to be home for an inspection could all play a role.</li>
+</ul>
+<p>Full code: <a
+href="https://github.com/KrisePeng/P8105_Final_Project/blob/main/Data%20processing/clean_rq3.md">cleaning</a>,
+<a
+href="https://github.com/KrisePeng/P8105_Final_Project/blob/main/Data%20processing/rq3_analysis.md">descriptive
+analysis</a>, <a
+href="https://github.com/KrisePeng/P8105_Final_Project/blob/main/Data%20processing/rq3_models.md">models</a>.</p>
+</div>
+
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

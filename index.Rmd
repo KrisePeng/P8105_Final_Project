@@ -1,0 +1,35 @@
+---
+title: "Cold Apartments: NYC Heat Complaints, Temperature, and Inequality"
+output:
+  html_document:
+    toc: false
+---
+
+<!-- Replace VIDEO_ID with the YouTube video ID of our screencast -->
+<!--
+<iframe width="560" height="315" src="https://www.youtube.com/embed/VIDEO_ID" frameborder="0" allowfullscreen></iframe>
+-->
+
+*Screencast coming soon.*
+
+## Why this matters
+
+New York City law requires landlords to keep apartments at least 68°F during the day (when it is below 55°F outside) and 62°F at night from October 1 through May 31. Even so, New Yorkers filed about 1.48 million heat and hot water complaints to 311 over the last six heating seasons, and the 2025-26 season set a record. Living in a cold apartment is a form of energy insecurity, which has been linked to respiratory, mental health, and cardiovascular conditions ([Siegel et al., 2024](https://doi.org/10.1377/hlthaff.2023.01052)).
+
+Complaint counts alone do not tell the full story. A spike can reflect cold weather, differences between neighborhoods, or how complaints are handled. We look at all three.
+
+## Our questions
+
+1. **Temperature** *(page coming soon)*: Can the 2025-26 spike in heat complaints be explained by cold weather, or were complaints higher than temperatures alone would predict?
+2. **Inequality** *(page coming soon)*: Which neighborhoods have the most complaints per renter household, and how does this relate to poverty and building age?
+3. **[Complaint handling](rq3.html):** Are complaints from lower-income neighborhoods closed more slowly, or more often without an inspection result?
+
+## Data
+
+- [311 Service Requests from 2020 to Present](https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2020-to-Present/erm2-nwe9/about_data): 1,484,133 HEAT/HOT WATER requests, October 2020 to May 2026
+- [HPD Housing Maintenance Code Violations](https://data.cityofnewyork.us/Housing-Development/Housing-Maintenance-Code-Violations/wvxf-dwi5/about_data)
+- [NOAA daily weather, Central Park](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily)
+- [American Community Survey 2020-2024 5-year estimates](https://data.census.gov) by ZIP Code Tabulation Area
+- [NYC PLUTO](https://data.cityofnewyork.us/d/64uk-42ks): residential units and year built for every tax lot
+
+All code is on [GitHub](https://github.com/KrisePeng/P8105_Final_Project).

@@ -77,21 +77,9 @@ Each outcome is fit twice: with income quintile only (unadjusted), and with thes
 Confidence intervals are Wald intervals (estimate ± 1.96 standard errors). Complaints from the same building are not independent, so these intervals are too narrow; with more than a million complaints almost every difference is "significant", and the size of the ratios matters more than the p-values.
 
 ```{r fit}
-controls = "season + month + descriptor + problem + borough + channel + log_units"
-
-# Fit one model and keep only the income coefficients, so the large
-# model object is not kept in memory
-fit_income = function(outcome, adjusted, family) {
-
-  rhs = if (adjusted) str_c("income_q + ", controls) else "income_q"
-  model_formula = as.formula(str_c(outcome, " ~ ", rhs))
-
-  fit =
-    if (family == "linear") {
-      lm(model_formula, data = model_df)
-    } else {
-      glm(model_formula, family = binomial(), data = model_df)
-    }
+# Keep only the income coefficients of a fitted model, so the large
+# model object does not stay in memory
+tidy_income = function(fit) {
 
   tidy(fit) |>
     filter(str_detect(term, "^income_q")) |>
@@ -102,22 +90,53 @@ fit_income = function(outcome, adjusted, family) {
       high  = exp(estimate + 1.96 * std.error))
 }
 
-model_grid =
-  tribble(
-    ~outcome,    ~label,                          ~family,
-    "log_hours", "Hours to closure (ratio)",      "linear",
-    "closed_3d", "Closed within 3 days (OR)",     "logistic",
-    "duplicate", "Closed as duplicate (OR)",      "logistic",
-    "no_access", "Closed as no access (OR)",      "logistic",
-    "violation", "Violation issued (OR)",         "logistic") |>
-  expand_grid(adjusted = c(FALSE, TRUE))
-
 model_results =
-  model_grid |>
-  mutate(estimates = pmap(list(outcome, adjusted, family), fit_income)) |>
-  unnest(estimates) |>
+  bind_rows(
+    # Closure time: linear model on log(hours + 1)
+    lm(log_hours ~ income_q, data = model_df) |>
+      tidy_income() |>
+      mutate(outcome = "log_hours", label = "Hours to closure (ratio)", model = "Unadjusted"),
+    lm(log_hours ~ income_q + season + month + descriptor + problem + borough + channel + log_units,
+       data = model_df) |>
+      tidy_income() |>
+      mutate(outcome = "log_hours", label = "Hours to closure (ratio)", model = "Adjusted"),
+
+    # Closed within 3 days
+    glm(closed_3d ~ income_q, family = binomial(), data = model_df) |>
+      tidy_income() |>
+      mutate(outcome = "closed_3d", label = "Closed within 3 days (OR)", model = "Unadjusted"),
+    glm(closed_3d ~ income_q + season + month + descriptor + problem + borough + channel + log_units,
+        family = binomial(), data = model_df) |>
+      tidy_income() |>
+      mutate(outcome = "closed_3d", label = "Closed within 3 days (OR)", model = "Adjusted"),
+
+    # Closed as duplicate
+    glm(duplicate ~ income_q, family = binomial(), data = model_df) |>
+      tidy_income() |>
+      mutate(outcome = "duplicate", label = "Closed as duplicate (OR)", model = "Unadjusted"),
+    glm(duplicate ~ income_q + season + month + descriptor + problem + borough + channel + log_units,
+        family = binomial(), data = model_df) |>
+      tidy_income() |>
+      mutate(outcome = "duplicate", label = "Closed as duplicate (OR)", model = "Adjusted"),
+
+    # Closed as no access
+    glm(no_access ~ income_q, family = binomial(), data = model_df) |>
+      tidy_income() |>
+      mutate(outcome = "no_access", label = "Closed as no access (OR)", model = "Unadjusted"),
+    glm(no_access ~ income_q + season + month + descriptor + problem + borough + channel + log_units,
+        family = binomial(), data = model_df) |>
+      tidy_income() |>
+      mutate(outcome = "no_access", label = "Closed as no access (OR)", model = "Adjusted"),
+
+    # Violation issued
+    glm(violation ~ income_q, family = binomial(), data = model_df) |>
+      tidy_income() |>
+      mutate(outcome = "violation", label = "Violation issued (OR)", model = "Unadjusted"),
+    glm(violation ~ income_q + season + month + descriptor + problem + borough + channel + log_units,
+        family = binomial(), data = model_df) |>
+      tidy_income() |>
+      mutate(outcome = "violation", label = "Violation issued (OR)", model = "Adjusted")) |>
   mutate(
-    model = if_else(adjusted, "Adjusted", "Unadjusted"),
     income_q = factor(income_q, levels = c("Q1 (lowest)", "Q2", "Q3", "Q4")),
     label = fct_inorder(label))
 
@@ -132,7 +151,7 @@ Each cell shows the ratio (95% CI) for that income quintile compared with Q5. Va
 
 ```{r results-table}
 model_results |>
-  mutate(est = sprintf("%.2f (%.2f, %.2f)", ratio, low, high)) |>
+  mutate(est = str_c(round(ratio, 2), " (", round(low, 2), ", ", round(high, 2), ")")) |>
   select(label, income_q, model, est) |>
   pivot_wider(names_from = model, values_from = est) |>
   select(label, income_q, Unadjusted, Adjusted) |>
@@ -162,10 +181,7 @@ model_results |>
   filter(income_q == "Q1 (lowest)") |>
   select(label, model, ratio) |>
   pivot_wider(names_from = model, values_from = ratio) |>
-  mutate(
-    gap_unadjusted = Unadjusted - 1,
-    gap_adjusted = Adjusted - 1,
-    share_of_gap_remaining = gap_adjusted / gap_unadjusted) |>
+  select(label, Unadjusted, Adjusted) |>
   knitr::kable(digits = 3)
 ```
 
@@ -174,14 +190,13 @@ model_results |>
 The adjusted closure-time model is refit separately for each heating season (same controls except season). If lower-income complaints were handled worse when volume spiked, the Q1 estimate for 2025-26 would rise above the earlier seasons.
 
 ```{r by-season}
-season_controls = "month + descriptor + problem + borough + channel + log_units"
-
 season_results =
   model_df |>
   nest(data = -season) |>
   mutate(
     estimates = map(data, \(d) {
-      lm(as.formula(str_c("log_hours ~ income_q + ", season_controls)), data = d) |>
+      lm(log_hours ~ income_q + month + descriptor + problem + borough + channel + log_units,
+         data = d) |>
         tidy() |>
         filter(str_detect(term, "^income_q"))
     })) |>
@@ -212,7 +227,7 @@ season_results |>
 Part 1 showed that open complaints are rare before 2024-25 but reach 4.3% of Q1 complaints in 2025-26, against 2-3% in other quintiles. Because open complaints have no closure time, the main models could make Q1 look faster than it was. Refitting the adjusted closure-time model on 2020-21 to 2023-24, when almost every complaint was closed, checks this.
 
 ```{r sensitivity}
-lm(as.formula(str_c("log_hours ~ income_q + ", controls)),
+lm(log_hours ~ income_q + season + month + descriptor + problem + borough + channel + log_units,
    data = filter(model_df, season %in% c("2020-21", "2021-22", "2022-23", "2023-24"))) |>
   tidy() |>
   filter(str_detect(term, "^income_q")) |>

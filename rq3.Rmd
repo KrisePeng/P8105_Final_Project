@@ -1,0 +1,154 @@
+---
+title: "Are Heat Complaints Handled Differently in Lower-Income Neighborhoods?"
+---
+
+```{r setup, include = FALSE}
+library(tidyverse)
+library(plotly)
+
+knitr::opts_chunk$set(
+  message = FALSE, warning = FALSE,
+  fig.width = 8, fig.height = 5, out.width = "90%")
+
+theme_set(theme_minimal() + theme(legend.position = "bottom"))
+
+processed_dir = file.path("Data processing", "data", "processed")
+
+rq3_df = read_rds(file.path(processed_dir, "rq3_analysis.rds"))
+
+model_results = read_csv(file.path(processed_dir, "rq3_model_results.csv"))
+
+rq3_income = rq3_df |> filter(!is.na(income_q))
+rq3_closed = rq3_income |> filter(flag %in% c("ok", "zero", "over 1 year"))
+```
+
+When a tenant reports no heat, 311 passes the complaint to the NYC Department of Housing Preservation and Development (HPD), which closes it after contacting the tenant, inspecting, or failing to get in. We asked whether complaints from lower-income neighborhoods are closed more slowly, or more often without an inspection result, than complaints from higher-income neighborhoods.
+
+**Short answer:** no. In the raw data, complaints from the lowest-income neighborhoods were closed *faster* and less often because HPD could not get in. Most of that advantage disappears once we account for building size and other complaint characteristics, but we found no sign that lower-income neighborhoods were handled worse, including during the record 2025-26 season.
+
+## Data and approach
+
+- **Complaints:** 1,484,130 HEAT/HOT WATER requests to 311 from October 2020 to May 2026.
+- **How each complaint was closed:** HPD's closing message (`resolution_description`) has only 31 distinct texts. We grouped them into closure types: heat restored, duplicate of an open complaint, no access, inspected with or without a violation, and a few smaller groups.
+- **Neighborhood income:** median household income for each ZIP Code Tabulation Area (ACS 2020-2024). We split the 178 ZCTAs with at least 100 renter households into five equal groups, from Q1 (lowest income, $24,000-62,000) to Q5 (highest, above $126,000).
+- **Building size:** residential units from PLUTO, matched by BBL for 98% of complaints.
+
+## Lower-income neighborhoods file most complaints
+
+```{r share}
+rq3_income |>
+  count(income_q) |>
+  mutate(pct = n / sum(n)) |>
+  ggplot(aes(x = income_q, y = pct, fill = income_q)) +
+  geom_col(show.legend = FALSE) +
+  geom_text(aes(label = scales::percent(pct, accuracy = 0.1)), vjust = -0.4) +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 0.5)) +
+  scale_fill_viridis_d(end = 0.9) +
+  labs(x = "Neighborhood income quintile", y = "Share of all heat complaints")
+```
+
+Each quintile holds one fifth of the city's neighborhoods, but Q1 neighborhoods filed 45.6% of all heat complaints, almost seven times as many as Q5. Their complaints also come from larger buildings (median 47 residential units, compared with 20 in Q5).
+
+## Closure time: lower-income complaints closed faster
+
+```{r closure-season}
+season_plot =
+  rq3_closed |>
+  group_by(season, income_q) |>
+  summarize(median_days = median(days), n = n(), .groups = "drop") |>
+  mutate(text = str_c(income_q, "<br>", season, "<br>Median: ",
+                      round(median_days, 2), " days<br>n = ",
+                      scales::comma(n))) |>
+  ggplot(aes(x = season, y = median_days, color = income_q, group = income_q, text = text)) +
+  geom_line() +
+  geom_point() +
+  scale_color_viridis_d(end = 0.9) +
+  labs(x = NULL, y = "Median days to closure", color = "Income quintile")
+
+ggplotly(season_plot, tooltip = "text")
+```
+
+In every season, the median Q1 complaint closed sooner than the median Q5 complaint. Over all six seasons, the median was 1.70 days in Q1 and 2.00 days in Q5, and 81% of Q1 complaints closed within three days, compared with 74% in Q5.
+
+## Closure type: fewer "no access" closures in lower-income areas
+
+```{r closure-type}
+rq3_income |>
+  count(income_q, res_group) |>
+  group_by(income_q) |>
+  mutate(pct = n / sum(n)) |>
+  ggplot(aes(x = income_q, y = pct, fill = res_group)) +
+  geom_col() +
+  scale_y_continuous(labels = scales::percent) +
+  scale_fill_viridis_d() +
+  labs(x = "Neighborhood income quintile", y = "Share of complaints", fill = "Closure type")
+```
+
+In every income group, only 4-5% of complaints ended with a violation issued. The clearest difference is in no-access closures: 12.3% of Q1 complaints compared with 19.4% of Q5 complaints.
+
+## Building size explains much of the difference
+
+```{r size}
+rq3_income |>
+  filter(!is.na(size)) |>
+  group_by(size) |>
+  summarize(
+    `No access` = mean(res_cat == "no_access"),
+    Duplicate = mean(res_cat == "duplicate"),
+    `Violation issued` = mean(res_cat == "violation")) |>
+  pivot_longer(-size, names_to = "closure", values_to = "pct") |>
+  ggplot(aes(x = size, y = pct, color = closure, group = closure)) +
+  geom_line() +
+  geom_point() +
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = "Residential units in building", y = "Share of complaints", color = NULL)
+```
+
+Small buildings are harder to get into: almost a third of complaints from buildings with 1-5 units close as "no access", against about 10% in buildings with 50 or more units. Large buildings generate many duplicate complaints about the same building-wide outage. Because higher-income neighborhoods have smaller buildings, a fair comparison has to hold building size constant.
+
+## Regression models
+
+We fit one linear model (log of hours to closure) and four logistic models (closed within 3 days, closed as duplicate, closed as no access, violation issued). Each compares Q1-Q4 with Q5, first with income alone and then adjusting for season, month, complaint scope (one apartment or whole building), problem type, borough, how the complaint was filed, and building size.
+
+```{r models}
+model_results |>
+  mutate(
+    model = fct_relevel(model, "Unadjusted"),
+    income_q = fct_rev(factor(income_q, levels = c("Q1 (lowest)", "Q2", "Q3", "Q4"))),
+    label = fct_inorder(label)) |>
+  ggplot(aes(x = ratio, y = income_q, color = model)) +
+  geom_vline(xintercept = 1, linetype = "dashed", color = "grey50") +
+  geom_pointrange(aes(xmin = low, xmax = high), position = position_dodge(width = 0.5)) +
+  facet_wrap(~ label, scales = "free_x", ncol = 3) +
+  scale_color_manual(values = c(Unadjusted = "grey60", Adjusted = "#2c7fb8")) +
+  labs(x = "Ratio compared with Q5 (highest income)", y = NULL, color = NULL)
+```
+
+```{r q1-table}
+model_results |>
+  filter(income_q == "Q1 (lowest)") |>
+  mutate(est = str_c(round(ratio, 2), " (", round(low, 2), ", ", round(high, 2), ")")) |>
+  select(Outcome = label, model, est) |>
+  pivot_wider(names_from = model, values_from = est) |>
+  knitr::kable(caption = "Q1 (lowest income) compared with Q5: ratio (95% CI)")
+```
+
+After adjustment:
+
+- **Closure time:** Q1 complaints took about 3% less time than Q5 complaints (ratio 0.97), down from 17% less before adjustment. About 85% of the raw gap is explained by building size and the other controls. Q2-Q4 were also slightly faster than Q5 (4-8%).
+- **No access:** Q1 complaints were still less likely to close as no access (odds ratio 0.86).
+- **Violations:** Q1 complaints were slightly more likely to end with a violation (odds ratio 1.13).
+- **Duplicates:** the raw advantage for Q1 reverses slightly (odds ratio 1.05); Q2 and Q3 complaints were the most likely to be closed as duplicates (odds ratio 1.22).
+
+Two checks support these results. Refitting the closure-time model by season shows the Q1-Q5 difference stayed within a few percent in every season, with Q1 about 5% faster than Q5 in 2025-26, so the record season did not open a gap against lower-income areas. Open complaints, which have no closure time, were most common in Q1 in 2025-26; refitting the model on 2020-21 to 2023-24, when almost every complaint was closed, gives nearly the same Q1 estimate (ratio 0.985).
+
+## Limitations
+
+- **Closed is not the same as fixed.** A complaint can close quickly as a duplicate or after a phone call. Our measures describe HPD's process, not whether tenants got their heat back.
+- **Neighborhood, not household, income.** Income is measured for the ZIP Code Tabulation Area, not for the person who complained.
+- **Too-narrow confidence intervals.** Complaints from the same building are not independent, and our intervals ignore this. With 1.4 million complaints, the size of the differences matters more than their statistical significance.
+- **Associations only.** These models do not show why handling differs; borough offices, building owners, and tenants' ability to be home for an inspection could all play a role.
+
+Full code: [cleaning](https://github.com/KrisePeng/P8105_Final_Project/blob/main/Data%20processing/clean_rq3.md),
+[descriptive analysis](https://github.com/KrisePeng/P8105_Final_Project/blob/main/Data%20processing/rq3_analysis.md),
+[models](https://github.com/KrisePeng/P8105_Final_Project/blob/main/Data%20processing/rq3_models.md).

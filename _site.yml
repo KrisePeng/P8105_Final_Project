@@ -1,0 +1,21 @@
+name: "Cold Apartments"
+output_dir: "."
+exclude: ["proposal.Rmd", "README.md", "Data processing"]
+navbar:
+  title: "Cold Apartments"
+  left:
+    - text: "Home"
+      href: index.html
+    - text: "Complaint Handling"
+      href: rq3.html
+    - text: "About"
+      href: about.html
+  right:
+    - icon: fa-github fa-lg
+      href: https://github.com/KrisePeng/P8105_Final_Project
+output:
+  html_document:
+    theme: flatly
+    code_folding: hide
+    toc: true
+    toc_float: true

@@ -102,21 +102,9 @@ every difference is “significant”, and the size of the ratios matters
 more than the p-values.
 
 ``` r
-controls = "season + month + descriptor + problem + borough + channel + log_units"
-
-# Fit one model and keep only the income coefficients, so the large
-# model object is not kept in memory
-fit_income = function(outcome, adjusted, family) {
-
-  rhs = if (adjusted) str_c("income_q + ", controls) else "income_q"
-  model_formula = as.formula(str_c(outcome, " ~ ", rhs))
-
-  fit =
-    if (family == "linear") {
-      lm(model_formula, data = model_df)
-    } else {
-      glm(model_formula, family = binomial(), data = model_df)
-    }
+# Keep only the income coefficients of a fitted model, so the large
+# model object does not stay in memory
+tidy_income = function(fit) {
 
   tidy(fit) |>
     filter(str_detect(term, "^income_q")) |>
@@ -127,22 +115,53 @@ fit_income = function(outcome, adjusted, family) {
       high  = exp(estimate + 1.96 * std.error))
 }
 
-model_grid =
-  tribble(
-    ~outcome,    ~label,                          ~family,
-    "log_hours", "Hours to closure (ratio)",      "linear",
-    "closed_3d", "Closed within 3 days (OR)",     "logistic",
-    "duplicate", "Closed as duplicate (OR)",      "logistic",
-    "no_access", "Closed as no access (OR)",      "logistic",
-    "violation", "Violation issued (OR)",         "logistic") |>
-  expand_grid(adjusted = c(FALSE, TRUE))
-
 model_results =
-  model_grid |>
-  mutate(estimates = pmap(list(outcome, adjusted, family), fit_income)) |>
-  unnest(estimates) |>
+  bind_rows(
+    # Closure time: linear model on log(hours + 1)
+    lm(log_hours ~ income_q, data = model_df) |>
+      tidy_income() |>
+      mutate(outcome = "log_hours", label = "Hours to closure (ratio)", model = "Unadjusted"),
+    lm(log_hours ~ income_q + season + month + descriptor + problem + borough + channel + log_units,
+       data = model_df) |>
+      tidy_income() |>
+      mutate(outcome = "log_hours", label = "Hours to closure (ratio)", model = "Adjusted"),
+
+    # Closed within 3 days
+    glm(closed_3d ~ income_q, family = binomial(), data = model_df) |>
+      tidy_income() |>
+      mutate(outcome = "closed_3d", label = "Closed within 3 days (OR)", model = "Unadjusted"),
+    glm(closed_3d ~ income_q + season + month + descriptor + problem + borough + channel + log_units,
+        family = binomial(), data = model_df) |>
+      tidy_income() |>
+      mutate(outcome = "closed_3d", label = "Closed within 3 days (OR)", model = "Adjusted"),
+
+    # Closed as duplicate
+    glm(duplicate ~ income_q, family = binomial(), data = model_df) |>
+      tidy_income() |>
+      mutate(outcome = "duplicate", label = "Closed as duplicate (OR)", model = "Unadjusted"),
+    glm(duplicate ~ income_q + season + month + descriptor + problem + borough + channel + log_units,
+        family = binomial(), data = model_df) |>
+      tidy_income() |>
+      mutate(outcome = "duplicate", label = "Closed as duplicate (OR)", model = "Adjusted"),
+
+    # Closed as no access
+    glm(no_access ~ income_q, family = binomial(), data = model_df) |>
+      tidy_income() |>
+      mutate(outcome = "no_access", label = "Closed as no access (OR)", model = "Unadjusted"),
+    glm(no_access ~ income_q + season + month + descriptor + problem + borough + channel + log_units,
+        family = binomial(), data = model_df) |>
+      tidy_income() |>
+      mutate(outcome = "no_access", label = "Closed as no access (OR)", model = "Adjusted"),
+
+    # Violation issued
+    glm(violation ~ income_q, family = binomial(), data = model_df) |>
+      tidy_income() |>
+      mutate(outcome = "violation", label = "Violation issued (OR)", model = "Unadjusted"),
+    glm(violation ~ income_q + season + month + descriptor + problem + borough + channel + log_units,
+        family = binomial(), data = model_df) |>
+      tidy_income() |>
+      mutate(outcome = "violation", label = "Violation issued (OR)", model = "Adjusted")) |>
   mutate(
-    model = if_else(adjusted, "Adjusted", "Unadjusted"),
     income_q = factor(income_q, levels = c("Q1 (lowest)", "Q2", "Q3", "Q4")),
     label = fct_inorder(label))
 
@@ -158,7 +177,7 @@ with Q5. Values below 1 mean less than Q5; values above 1 mean more.
 
 ``` r
 model_results |>
-  mutate(est = sprintf("%.2f (%.2f, %.2f)", ratio, low, high)) |>
+  mutate(est = str_c(round(ratio, 2), " (", round(low, 2), ", ", round(high, 2), ")")) |>
   select(label, income_q, model, est) |>
   pivot_wider(names_from = model, values_from = est) |>
   select(label, income_q, Unadjusted, Adjusted) |>
@@ -168,22 +187,22 @@ model_results |>
 | label                     | income_q    | Unadjusted        | Adjusted          |
 |:--------------------------|:------------|:------------------|:------------------|
 | Hours to closure (ratio)  | Q1 (lowest) | 0.83 (0.83, 0.84) | 0.97 (0.97, 0.98) |
-| Hours to closure (ratio)  | Q2          | 0.91 (0.90, 0.91) | 0.94 (0.93, 0.94) |
+| Hours to closure (ratio)  | Q2          | 0.91 (0.9, 0.91)  | 0.94 (0.93, 0.94) |
 | Hours to closure (ratio)  | Q3          | 0.92 (0.91, 0.93) | 0.92 (0.92, 0.93) |
 | Hours to closure (ratio)  | Q4          | 0.97 (0.96, 0.98) | 0.96 (0.95, 0.96) |
 | Closed within 3 days (OR) | Q1 (lowest) | 1.55 (1.53, 1.58) | 1.05 (1.03, 1.07) |
 | Closed within 3 days (OR) | Q2          | 1.25 (1.23, 1.27) | 1.19 (1.17, 1.22) |
 | Closed within 3 days (OR) | Q3          | 1.17 (1.15, 1.19) | 1.21 (1.18, 1.23) |
 | Closed within 3 days (OR) | Q4          | 1.04 (1.02, 1.06) | 1.11 (1.08, 1.13) |
-| Closed as duplicate (OR)  | Q1 (lowest) | 0.90 (0.89, 0.92) | 1.05 (1.03, 1.07) |
-| Closed as duplicate (OR)  | Q2          | 1.19 (1.17, 1.20) | 1.22 (1.20, 1.24) |
+| Closed as duplicate (OR)  | Q1 (lowest) | 0.9 (0.89, 0.92)  | 1.05 (1.03, 1.07) |
+| Closed as duplicate (OR)  | Q2          | 1.19 (1.17, 1.2)  | 1.22 (1.2, 1.24)  |
 | Closed as duplicate (OR)  | Q3          | 1.14 (1.12, 1.16) | 1.22 (1.19, 1.24) |
-| Closed as duplicate (OR)  | Q4          | 1.00 (0.98, 1.02) | 1.08 (1.06, 1.10) |
-| Closed as no access (OR)  | Q1 (lowest) | 0.59 (0.58, 0.60) | 0.86 (0.85, 0.88) |
+| Closed as duplicate (OR)  | Q4          | 1 (0.98, 1.02)    | 1.08 (1.06, 1.1)  |
+| Closed as no access (OR)  | Q1 (lowest) | 0.59 (0.58, 0.6)  | 0.86 (0.85, 0.88) |
 | Closed as no access (OR)  | Q2          | 0.68 (0.67, 0.69) | 0.77 (0.75, 0.79) |
 | Closed as no access (OR)  | Q3          | 0.83 (0.82, 0.85) | 0.81 (0.79, 0.82) |
-| Closed as no access (OR)  | Q4          | 0.97 (0.94, 0.99) | 0.90 (0.87, 0.92) |
-| Violation issued (OR)     | Q1 (lowest) | 1.03 (1.00, 1.06) | 1.13 (1.09, 1.17) |
+| Closed as no access (OR)  | Q4          | 0.97 (0.94, 0.99) | 0.9 (0.87, 0.92)  |
+| Violation issued (OR)     | Q1 (lowest) | 1.03 (1, 1.06)    | 1.13 (1.09, 1.17) |
 | Violation issued (OR)     | Q2          | 0.84 (0.81, 0.86) | 0.88 (0.85, 0.92) |
 | Violation issued (OR)     | Q3          | 0.99 (0.96, 1.03) | 0.91 (0.88, 0.95) |
 | Violation issued (OR)     | Q4          | 1.07 (1.02, 1.11) | 0.91 (0.87, 0.95) |
@@ -213,20 +232,17 @@ model_results |>
   filter(income_q == "Q1 (lowest)") |>
   select(label, model, ratio) |>
   pivot_wider(names_from = model, values_from = ratio) |>
-  mutate(
-    gap_unadjusted = Unadjusted - 1,
-    gap_adjusted = Adjusted - 1,
-    share_of_gap_remaining = gap_adjusted / gap_unadjusted) |>
+  select(label, Unadjusted, Adjusted) |>
   knitr::kable(digits = 3)
 ```
 
-| label | Unadjusted | Adjusted | gap_unadjusted | gap_adjusted | share_of_gap_remaining |
-|:---|---:|---:|---:|---:|---:|
-| Hours to closure (ratio) | 0.834 | 0.974 | -0.166 | -0.026 | 0.154 |
-| Closed within 3 days (OR) | 1.553 | 1.051 | 0.553 | 0.051 | 0.092 |
-| Closed as duplicate (OR) | 0.903 | 1.049 | -0.097 | 0.049 | -0.505 |
-| Closed as no access (OR) | 0.587 | 0.864 | -0.413 | -0.136 | 0.329 |
-| Violation issued (OR) | 1.028 | 1.134 | 0.028 | 0.134 | 4.812 |
+| label                     | Unadjusted | Adjusted |
+|:--------------------------|-----------:|---------:|
+| Hours to closure (ratio)  |      0.834 |    0.974 |
+| Closed within 3 days (OR) |      1.553 |    1.051 |
+| Closed as duplicate (OR)  |      0.903 |    1.049 |
+| Closed as no access (OR)  |      0.587 |    0.864 |
+| Violation issued (OR)     |      1.028 |    1.134 |
 
 ## Did the closure-time gap change by season?
 
@@ -236,14 +252,13 @@ handled worse when volume spiked, the Q1 estimate for 2025-26 would rise
 above the earlier seasons.
 
 ``` r
-season_controls = "month + descriptor + problem + borough + channel + log_units"
-
 season_results =
   model_df |>
   nest(data = -season) |>
   mutate(
     estimates = map(data, \(d) {
-      lm(as.formula(str_c("log_hours ~ income_q + ", season_controls)), data = d) |>
+      lm(log_hours ~ income_q + month + descriptor + problem + borough + channel + log_units,
+         data = d) |>
         tidy() |>
         filter(str_detect(term, "^income_q"))
     })) |>
@@ -280,7 +295,7 @@ Q1 look faster than it was. Refitting the adjusted closure-time model on
 2020-21 to 2023-24, when almost every complaint was closed, checks this.
 
 ``` r
-lm(as.formula(str_c("log_hours ~ income_q + ", controls)),
+lm(log_hours ~ income_q + season + month + descriptor + problem + borough + channel + log_units,
    data = filter(model_df, season %in% c("2020-21", "2021-22", "2022-23", "2023-24"))) |>
   tidy() |>
   filter(str_detect(term, "^income_q")) |>
