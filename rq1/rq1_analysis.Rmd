@@ -1,0 +1,341 @@
+---
+title: "rq1_analysis"
+output: html_document
+---
+
+# 1.1 Set up
+```{r}
+library(tidyverse)
+library(lubridate)
+library(broom)
+library(plotly)
+
+knitr::opts_chunk$set(
+  message = FALSE,
+  fig.width = 8,
+  fig.height = 5
+)
+
+theme_set(theme_minimal())
+```
+
+# 1.2 Import data
+```{r}
+rq1_df =
+  read_csv(
+    here::here(
+      "Data processing",
+      "data",
+      "processed",
+      "rq1_daily.csv"
+    )
+  ) |>
+  mutate(
+    date = as.Date(date),
+    month = factor(
+      month(date, label = TRUE),
+      ordered = FALSE
+    ),
+    weekday = factor(
+      wday(date, label = TRUE),
+      ordered = FALSE
+    )
+  ) |>
+  arrange(date)
+
+glimpse(rq1_df)
+```
+```{r}
+rq1_df |>
+  count(season, reporting_status) |>
+  knitr::kable()
+```
+```{r}
+model_df =
+  rq1_df |>
+  filter(model_eligible)
+dim(rq1_df)
+
+dim(model_df)
+```
+
+# 2. Analysis
+# 2.1 Seasonal Descriptive Statistics
+
+Answer question:
+Was the 2025–26 heating season colder than previous heating seasons?
+
+```{r}
+season_summary =
+  rq1_df |>
+  group_by(season, season_year) |>
+  summarize(
+    n_days = n(),
+
+    observed_days = sum(!is.na(complaints)),
+
+    total_complaints = sum(
+      complaints,
+      na.rm = TRUE
+    ),
+
+    mean_daily_complaints = mean(
+      complaints[model_eligible]
+    ),
+
+    mean_temp = mean(tavg),
+
+    min_temp = min(tmin),
+
+    freezing_days = sum(tavg < 32),
+
+    total_hdd = sum(hdd65),
+
+    .groups = "drop"
+  ) |>
+  arrange(season_year) |>
+  mutate(
+    pct_change =
+      100 * (
+        total_complaints /
+          lag(total_complaints) - 1
+      )
+  )
+
+season_summary |>
+  select(
+    season,
+    n_days,
+    observed_days,
+    total_complaints,
+    mean_daily_complaints,
+    mean_temp
+  ) |>
+  mutate(
+    total_complaints =
+      scales::comma(total_complaints)
+  ) |>
+  knitr::kable(
+    digits = 2,
+    col.names = c(
+      "Season",
+      "Days",
+      "Observed Days",
+      "Total Complaints",
+      "Daily Mean",
+      "Mean Temp (°F)"
+    ),
+    caption = "Summary of complaints and temperature by heating season"
+  )
+```
+
+# 2.2 Complaint Trends Across Heating Seasons
+```{r}
+complaint_plot =
+  season_summary |>
+  ggplot(
+    aes(
+      x = season,
+      y = total_complaints,
+      fill = season_year == 2025
+    )
+  ) +
+  geom_col() +
+  geom_text(
+    aes(
+      label = scales::comma(total_complaints)
+    ),
+    vjust = -0.5,
+    size = 3.5
+  ) +
+  scale_fill_manual(
+    values = c(
+      "FALSE" = "steelblue",
+      "TRUE" = "firebrick"
+    ),
+    guide = "none"
+  ) +
+  scale_y_continuous(
+    labels = scales::comma,
+    expand = expansion(mult = c(0, 0.1))
+  ) +
+  labs(
+    title = "Heat and Hot Water Complaints Across Six Heating Seasons",
+    x = "Heating Season",
+    y = "Total Recorded Complaints"
+  )
+
+complaint_plot
+```
+
+The total number of recorded heat and hot water complaints increased from
+`r scales::comma(first(season_summary$total_complaints))` in the 2020–21
+heating season to `r scales::comma(last(season_summary$total_complaints))`
+in 2025–26, representing a
+`r scales::percent(last(season_summary$total_complaints) / first(season_summary$total_complaints) - 1, accuracy = 0.01)`
+increase. Compared with the previous heating season, complaints increased by
+`r round(last(season_summary$pct_change), 2)`%, while average daily
+temperature decreased from
+`r round(season_summary$mean_temp[5], 2)`°F to
+`r round(last(season_summary$mean_temp), 2)`°F.
+Although colder weather may have contributed to the increase, complaint
+counts also rose during earlier, relatively warmer seasons, suggesting
+that temperature alone may not fully explain the long-term increase.
+
+
+# 2.3 Temperature Across Heating Seasons
+```{r}
+temperature_plot =
+  rq1_df |>
+  ggplot(
+    aes(
+      x = season,
+      y = tavg,
+      fill = season_year == 2025
+    )
+  ) +
+  geom_boxplot(alpha = 0.8) +
+  scale_fill_manual(
+    values = c(
+      "FALSE" = "steelblue",
+      "TRUE" = "firebrick"
+    ),
+    guide = "none"
+  ) +
+  geom_hline(
+    yintercept = 32,
+    linetype = "dashed",
+    color = "gray40"
+  ) +
+  labs(
+    title = "Daily Temperature Across Heating Seasons",
+    x = "Heating Season",
+    y = "Daily Mean Temperature (°F)",
+    caption = "The dashed line indicates the freezing point (32°F)."
+  )
+
+temperature_plot
+```
+
+The 2025–26 heating season had a lower median daily temperature than the previous five seasons. However, the temperature distributions overlapped substantially across seasons, allowing complaint patterns to be compared under similar temperature conditions.
+
+
+# 2.4 Daily Temperature and Complaint Patterns
+```{r}
+daily_plot =
+  rq1_df |>
+  select(
+    date,
+    season,
+    complaints,
+    tavg
+  ) |>
+  pivot_longer(
+    cols = c(complaints, tavg),
+    names_to = "variable",
+    values_to = "value"
+  ) |>
+  mutate(
+    variable = recode(
+      variable,
+      complaints = "Daily Complaints",
+      tavg = "Daily Temperature (°F)"
+    )
+  ) |>
+  ggplot(
+    aes(
+      x = date,
+      y = value,
+      group = season
+    )
+  ) +
+  geom_line(
+    color = "steelblue",
+    alpha = 0.8
+  ) +
+  facet_wrap(
+    ~ variable,
+    scales = "free_y",
+    ncol = 1
+  ) +
+  labs(
+    title = "Daily Temperature and Heating Complaint Patterns",
+    x = NULL,
+    y = NULL
+  )
+
+ggplotly(daily_plot)
+```
+
+Daily complaint counts exhibited a clear seasonal pattern, generally increasing as temperatures declined during winter and decreasing as temperatures rose toward spring. The 2025–26 heating season also exhibited the highest daily complaint peak among the six seasons.
+
+# 2.5 Relationship Between Temperature and Complaints
+```{r}
+temp_complaint_plot =
+  model_df |>
+  ggplot(
+    aes(
+      x = tavg,
+      y = complaints,
+      color = season
+    )
+  ) +
+  geom_point(alpha = 0.2) +
+  geom_smooth(
+    method = "loess",
+    se = FALSE
+  ) +
+  scale_color_viridis_d(end = 0.9) +
+  labs(
+    title = "Temperature–Complaint Relationship by Heating Season",
+    x = "Daily Mean Temperature (°F)",
+    y = "Daily Complaint Count",
+    color = "Heating Season"
+  )
+
+ggplotly(temp_complaint_plot)
+```
+
+The relationship between temperature and daily complaint counts was strongly negative and nonlinear on the original count scale, with complaint counts increasing more rapidly at lower temperatures. The 2025–26 heating season exhibited a similar overall pattern to previous seasons, but complaint counts were generally higher than those in earlier seasons at comparable temperatures. Combined with the lower temperatures observed in 2025–26, these findings suggest that both colder weather and an underlying increase in complaint levels may have contributed to the record number of complaints.
+
+# 2.6 Correlation Analysis
+```{r}
+model_df |>
+  summarize(
+    pearson = cor(
+      tavg,
+      complaints,
+      method = "pearson"
+    ),
+
+    spearman = cor(
+      tavg,
+      complaints,
+      method = "spearman"
+    )
+  ) |>
+  knitr::kable(digits = 4)
+
+model_df |>
+  group_by(season) |>
+  summarize(
+    pearson = cor(
+      tavg,
+      complaints,
+      method = "pearson"
+    ),
+
+    spearman = cor(
+      tavg,
+      complaints,
+      method = "spearman"
+    ),
+
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 3)
+```
+
+
+Across all heating seasons, daily temperature was strongly negatively correlated with daily complaint counts (Pearson's \(r=-0.794\); Spearman's \(\rho=-0.866\)). Similarly strong negative correlations were observed within each individual heating season. Spearman correlations were consistently stronger in magnitude than Pearson correlations, consistent with the nonlinear monotonic relationship observed in the exploratory plots.
+
