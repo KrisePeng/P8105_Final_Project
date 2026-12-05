@@ -688,7 +688,8 @@ predicted_rates |>
     income_q = factor(income_q, levels = names(income_colors))) |>
   ggplot(aes(x = income_q, y = predicted, fill = income_q)) +
   geom_col(width = 0.7, show.legend = FALSE) +
-  geom_text(aes(label = pct(predicted, 1)), vjust = -0.3, size = 3.2) +
+  geom_blank(aes(y = predicted * 1.15)) +
+  geom_text(aes(label = pct(predicted)), vjust = -0.3, size = 3) +
   facet_wrap(~ outcome, scales = "free_y", ncol = 3) +
   scale_y_continuous(labels = scales::percent, limits = c(0, NA)) +
   scale_fill_manual(values = income_colors) +
