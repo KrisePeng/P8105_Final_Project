@@ -1,13 +1,36 @@
 ---
 title: "rq1"
-output: html_document
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: hide
 ---
-```{r setup, include=FALSE}
+```{css, echo=FALSE}
+h2 { color: #1f3a5f; margin-top: 1.8em; padding-bottom: 6px; border-bottom: 1px solid #e3e8ef; }
+h3 { color: #2d4a6b; margin-top: 1.4em; }
+.question { background: #f5f7fa; border-left: 4px solid #1f3a5f; padding: 14px 18px; margin: 18px 0; font-size: 1.1em; }
+.question p { margin: 0; }
+.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0 24px; }
+.kpi { background: #f5f7fa; border-top: 3px solid #1f3a5f; padding: 12px 14px; border-radius: 4px; }
+.kpi p { margin: 0; }
+.kpi-value { display: block; font-size: 1.55em; font-weight: 700; color: #1f3a5f; line-height: 1.2; }
+.kpi-label { display: block; font-size: .85em; color: #4a5568; margin-top: 4px; line-height: 1.35; }
+.limitations { background: #fafbfc; border: 1px solid #e3e8ef; border-radius: 4px; padding: 12px 20px; }
+.table { font-size: .92em; }
+caption { color: #4a5568; font-size: .92em; text-align: left; }
+@media (max-width: 991px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+```
+
+```{r setup, results="hide", fig.show="hide"}
 library(tidyverse)
 library(lubridate)
-knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
-                      fig.width = 9, fig.height = 4.8, out.width = '100%')
-theme_set(theme_minimal(base_size = 13) + theme(legend.position = 'bottom'))
+knitr::opts_chunk$set(echo = TRUE, message = FALSE,
+                      fig.width = 9, fig.height = 4.8, out.width = "100%",
+                      fig.align = "center")
+theme_set(theme_minimal(base_size = 13) +
+  theme(legend.position = 'bottom', panel.grid.minor = element_blank()))
 rq1_df = read_csv(here::here('Data processing', 'data', 'processed', 'rq1_daily.csv'),
                   show_col_types = FALSE) |>
   mutate(date = as.Date(date), month = factor(lubridate::month(date, label = TRUE), ordered = FALSE),
@@ -58,15 +81,55 @@ change = recent |> mutate(expected = predict(models[['Weather only']], newdata =
     share = 100 * pred_change / obs_change) |> filter(season_year == 2025)
 ```
 
-## Research question
+## Introduction
 
-Can colder weather account for the 2025–26 increase in recorded NYC heat and hot water complaints, or were complaint counts higher than historical temperature patterns would predict?
+During the 2025–26 heating season, NYC recorded its highest volume of heat and hot water complaints across the six seasons studied. Although colder weather may increase heating demand, complaint counts had also been rising during previous seasons. We investigate whether historical temperature patterns can account for the recent increase.
 
-**Key finding:** The historical weather-only model reproduced `r pct(change$share)` of the observed year-over-year increase. However, total complaints exceeded its prediction, with most of the net prediction gap emerging in October and November. This result is sensitive to how the complaint outcome is defined.
+::: {.question}
+**Research question.** Can the 2025–26 spike in heat and hot water complaints be explained by cold weather, or were complaints higher than temperatures alone would predict?
+:::
 
-## Complaint trends and temperature
+:::: {.kpi-grid}
+::: {.kpi}
+[`r fmt(primary$observed)`]{.kpi-value}
 
-We combined NYC 311 HEAT/HOT WATER requests with NOAA daily mean temperature measurements from Central Park across six October–May heating seasons. Four dates in April 2024 had no complaint records, and April 15 was flagged as a possible backlog-registration day. Recorded complaints are retained in descriptive totals; all five dates are excluded from the primary daily models.
+[Recorded complaints in 2025–26]{.kpi-label}
+:::
+
+::: {.kpi}
+[+`r pct(primary$percent)`]{.kpi-value}
+
+[Above weather-only prediction]{.kpi-label}
+:::
+
+::: {.kpi}
+[`r pct(change$share)`]{.kpi-value}
+
+[Of the year-over-year increase reproduced by the weather model]{.kpi-label}
+:::
+
+::: {.kpi}
+[`r pct(early_share)`]{.kpi-value}
+
+[Of the net prediction gap in October and November]{.kpi-label}
+:::
+::::
+
+**Key findings**
+
+- **Colder temperatures were strongly associated with more complaints.** A 10°F decrease was associated with approximately `r round(100 * (exp(-10 * coef(models[['Weather only']])[['tavg']]) - 1))`% more expected daily complaints under the weather-only model.
+- **Temperature alone underestimated seasonal complaints.** The historical weather-only model predicted `r fmt(primary$expected)` complaints compared with `r fmt(primary$observed)` recorded complaints.
+- **Weather reproduced much, but not all, of the increase.** The model reproduced `r pct(change$share)` of the observed year-over-year increase.
+- **The prediction gap emerged early.** October and November accounted for `r pct(early_share)` of the net seasonal prediction gap.
+- **Historical trends and outcome definition matter.** The trend-adjusted model overpredicted seasonal complaints, and the prediction gap reversed when the outcome was restricted to complaints involving a lack of heat.
+
+## Data
+
+We combined [NYC 311 HEAT/HOT WATER requests](https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2020-to-Present/erm2-nwe9/about_data) with [NOAA daily weather observations](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily) from Central Park across six October–May heating seasons. The prepared dataset contains `r fmt(sum(season_summary$total))` recorded complaints aggregated into `r nrow(rq1_df)` calendar days.
+
+Four dates (April 11–14, 2024) had no complaint records, and April 15 was flagged as a possible backlog-registration day. Recorded complaints are retained in descriptive totals; all five dates are excluded from the primary daily models. The cause of the reporting gap is uncertain.
+
+## Descriptive statistics
 
 ```{r season-trends}
 season_summary |> mutate(highlight = season_year == 2025) |>
@@ -90,7 +153,7 @@ rq1_df |> filter(model_eligible) |>
 
 The relationship was strongly negative and nonlinear on the original count scale. Complaint counts generally increased more rapidly at lower temperatures, and recent seasons often exhibited higher complaint counts at comparable temperatures.
 
-## Statistical approach
+## Regression models
 
 We trained models using the first five heating seasons (`r fmt(nrow(train_df))` days) and reserved 2025–26 (`r nrow(test_df)` days) for out-of-sample prediction. The Poisson Pearson dispersion statistic was `r round(phi, 2)`, motivating negative binomial regression with a log link.
 
@@ -124,7 +187,7 @@ validation |> arrange(RMSE) |> knitr::kable(digits = 2,
 
 The trend-adjusted model had the lowest training AIC, while the calendar-adjusted model had the lowest historical daily prediction errors. The weather-only model already underestimated complaints in historical validation. We retain it as the primary temperature-only benchmark rather than selecting a model using the held-out season.
 
-## Observed versus expected complaints in 2025–26
+## Observed vs. expected complaints
 
 ```{r prediction-table}
 pred_summary |> mutate(across(c(observed, expected, gap), fmt)) |>
@@ -145,9 +208,9 @@ bind_rows(pred |> select(date, model, count = expected),
        x = NULL, y = 'Cumulative complaints', color = NULL)
 ```
 
-Both weather-only models and the calendar-adjusted model underestimated seasonal totals. The trend-adjusted model initially tracked the observed curve more closely but subsequently overpredicted cumulative complaints.
+Both weather-only models and the calendar-adjusted model underestimated seasonal totals, with gaps emerging early. The calendar-adjusted model had the best historical daily predictive performance but did not eliminate underprediction in 2025–26. The nonlinear weather model produced the largest seasonal underprediction. In contrast, the trend-adjusted model initially tracked the observed curve more closely but subsequently overpredicted cumulative complaints.
 
-## When did the prediction gap emerge?
+## Monthly prediction patterns
 
 ```{r monthly-gap}
 monthly |> ggplot(aes(month, gap, fill = gap > 0)) + geom_col() +
@@ -159,7 +222,7 @@ monthly |> ggplot(aes(month, gap, fill = gap > 0)) + geom_col() +
 
 October and November accounted for **`r pct(early_share)`** of the net seasonal prediction gap. In contrast, December through February had only `r pct(winter$percent)` more complaints than predicted in aggregate. This exploratory finding identifies when the gap emerged, not why it occurred or whether the pattern was unique to 2025–26.
 
-## How much of the year-over-year increase did the weather model reproduce?
+## Year-over-year increase
 
 ```{r yearly-change}
 tibble(component = factor(c('Weather-predicted change','Remaining difference'),
@@ -196,7 +259,7 @@ sensitivity |> mutate(across(c(observed,expected),fmt)) |>
 
 Underprediction of the combined outcome persisted with alternative temperature specifications and inclusion of April 15. However, restricting the outcome to complaints involving a lack of heat reversed the direction of the prediction gap. The main finding is therefore sensitive to outcome definition. The independently fitted models do not constrain subgroup predictions to sum to the combined prediction, so these results alone cannot establish the contribution of hot-water-only complaints.
 
-## Limitations and conclusion
+## Discussion
 
 ```{r residual-check, include=FALSE}
 resid_2024 = train_df |> mutate(resid = residuals(models[['Weather only']], type = 'pearson')) |>
@@ -204,9 +267,15 @@ resid_2024 = train_df |> mutate(resid = residuals(models[['Weather only']], type
 lag1 = as.numeric(acf(resid_2024$resid, plot = FALSE)$acf[2])
 ```
 
+Colder weather was strongly associated with combined heat and hot water complaints, and the historical weather-only model reproduced approximately `r pct(change$share)` of the year-over-year increase. Nevertheless, the observed total exceeded the weather-only prediction, particularly early in the heating season. The reversal for heating-only complaints and the trend model's overprediction highlight the importance of complaint composition, calendar patterns, and historical changes. These findings are model-based associations rather than causal estimates.
+
+## Limitations
+
+::: {.limitations}
 311 requests reflect reported complaints, not verified heating failures. Repeated reporting, changes in reporting behavior, the April 2024 reporting gap, and the use of Central Park temperature as a citywide proxy limit interpretation. Residual autocorrelation (lag 1: `r round(lag1, 3)`) indicates temporal dependence not captured by the weather-only model. The trend model extrapolates from only five historical seasons, and seasonal predictions are point estimates without formal prediction intervals.
 
-**Conclusion:** Colder weather was strongly associated with combined heat and hot water complaints, and the historical weather-only model reproduced approximately `r pct(change$share)` of the year-over-year increase. Nevertheless, the observed total exceeded the weather-only prediction, particularly early in the heating season. The reversal for heating-only complaints and the trend model's overprediction highlight the importance of complaint composition, calendar patterns, and historical changes. These findings are model-based associations rather than causal estimates.
+The strong residual dependence also means conventional model-based uncertainty estimates should be interpreted cautiously. The observed–expected gaps are descriptive and do not establish statistical significance.
+:::
 
 ## Reproducibility
 

@@ -366,38 +366,169 @@ div.tocify {
 </div>
 
 
-<div id="research-question" class="section level2">
-<h2>Research question</h2>
-<p>Can colder weather account for the 2025–26 increase in recorded NYC
-heat and hot water complaints, or were complaint counts higher than
-historical temperature patterns would predict?</p>
-<p><strong>Key finding:</strong> The historical weather-only model
-reproduced 65.5% of the observed year-over-year increase. However, total
-complaints exceeded its prediction, with most of the net prediction gap
-emerging in October and November. This result is sensitive to how the
-complaint outcome is defined.</p>
+<style type="text/css">
+h2 { color: #1f3a5f; margin-top: 1.8em; padding-bottom: 6px; border-bottom: 1px solid #e3e8ef; }
+h3 { color: #2d4a6b; margin-top: 1.4em; }
+.question { background: #f5f7fa; border-left: 4px solid #1f3a5f; padding: 14px 18px; margin: 18px 0; font-size: 1.1em; }
+.question p { margin: 0; }
+.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0 24px; }
+.kpi { background: #f5f7fa; border-top: 3px solid #1f3a5f; padding: 12px 14px; border-radius: 4px; }
+.kpi p { margin: 0; }
+.kpi-value { display: block; font-size: 1.55em; font-weight: 700; color: #1f3a5f; line-height: 1.2; }
+.kpi-label { display: block; font-size: .85em; color: #4a5568; margin-top: 4px; line-height: 1.35; }
+.limitations { background: #fafbfc; border: 1px solid #e3e8ef; border-radius: 4px; padding: 12px 20px; }
+.table { font-size: .92em; }
+caption { color: #4a5568; font-size: .92em; text-align: left; }
+@media (max-width: 991px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+</style>
+<pre class="r"><code>library(tidyverse)
+library(lubridate)
+knitr::opts_chunk$set(echo = TRUE, message = FALSE,
+                      fig.width = 9, fig.height = 4.8, out.width = &quot;100%&quot;,
+                      fig.align = &quot;center&quot;)
+theme_set(theme_minimal(base_size = 13) +
+  theme(legend.position = &#39;bottom&#39;, panel.grid.minor = element_blank()))
+rq1_df = read_csv(here::here(&#39;Data processing&#39;, &#39;data&#39;, &#39;processed&#39;, &#39;rq1_daily.csv&#39;),
+                  show_col_types = FALSE) |&gt;
+  mutate(date = as.Date(date), month = factor(lubridate::month(date, label = TRUE), ordered = FALSE),
+         weekday = factor(wday(date, label = TRUE), ordered = FALSE)) |&gt;
+  arrange(date)
+train_df = rq1_df |&gt; filter(model_eligible, season_year &lt; 2025)
+test_df = rq1_df |&gt; filter(model_eligible, season_year == 2025)
+stopifnot(nrow(train_df) == 1211, nrow(test_df) == 243,
+          !anyNA(train_df$complaints), !anyNA(test_df$complaints),
+          !anyNA(train_df$tavg), !anyNA(test_df$tavg))
+poisson_fit = glm(complaints ~ tavg, family = poisson(), data = train_df)
+phi = sum(residuals(poisson_fit, type = &#39;pearson&#39;)^2) / df.residual(poisson_fit)
+models = list(
+  &#39;Weather only&#39; = MASS::glm.nb(complaints ~ tavg, data = train_df),
+  &#39;Nonlinear weather&#39; = MASS::glm.nb(complaints ~ splines::ns(tavg, df = 3), data = train_df),
+  &#39;Calendar adjusted&#39; = MASS::glm.nb(complaints ~ tavg + month + weekday, data = train_df),
+  &#39;Trend adjusted&#39; = MASS::glm.nb(complaints ~ tavg + month + weekday + year_index, data = train_df)
+)
+fmt = function(x) scales::comma(round(x))
+pct = function(x) sprintf(&#39;%.1f%%&#39;, x)
+colors = c(&#39;Observed&#39; = &#39;#202b33&#39;, &#39;Weather only&#39; = &#39;#b85c38&#39;,
+           &#39;Nonlinear weather&#39; = &#39;#8064a2&#39;, &#39;Calendar adjusted&#39; = &#39;#4682B4&#39;,
+           &#39;Trend adjusted&#39; = &#39;#247a86&#39;)
+season_summary = rq1_df |&gt; group_by(season, season_year) |&gt;
+  summarize(days = n(), observed_days = sum(!is.na(complaints)),
+            total = sum(complaints, na.rm = TRUE), temperature = mean(tavg, na.rm = TRUE), .groups = &#39;drop&#39;) |&gt;
+  arrange(season_year)
+pred = imap_dfr(models, function(fit, name) {
+  test_df |&gt; transmute(date, month, observed = complaints, model = name,
+                       expected = predict(fit, newdata = test_df, type = &#39;response&#39;))
+})
+pred_summary = pred |&gt; group_by(model) |&gt; summarize(observed = sum(observed), expected = sum(expected),
+                    gap = observed - expected, percent = 100 * gap / expected, .groups = &#39;drop&#39;)
+primary = pred_summary |&gt; filter(model == &#39;Weather only&#39;)
+trend = pred_summary |&gt; filter(model == &#39;Trend adjusted&#39;)
+monthly = pred |&gt; filter(model == &#39;Weather only&#39;) |&gt; group_by(month) |&gt;
+  summarize(observed = sum(observed), expected = sum(expected), gap = observed - expected, .groups = &#39;drop&#39;) |&gt;
+  mutate(month = factor(as.character(month), levels = c(&#39;Oct&#39;,&#39;Nov&#39;,&#39;Dec&#39;,&#39;Jan&#39;,&#39;Feb&#39;,&#39;Mar&#39;,&#39;Apr&#39;,&#39;May&#39;))) |&gt;
+  arrange(month)
+early_share = 100 * sum(monthly$gap[monthly$month %in% c(&#39;Oct&#39;,&#39;Nov&#39;)]) / primary$gap
+winter = monthly |&gt; filter(month %in% c(&#39;Dec&#39;,&#39;Jan&#39;,&#39;Feb&#39;)) |&gt;
+  summarize(percent = 100 * sum(gap) / sum(expected))
+recent = rq1_df |&gt; filter(season_year %in% c(2024,2025))
+change = recent |&gt; mutate(expected = predict(models[[&#39;Weather only&#39;]], newdata = recent, type = &#39;response&#39;)) |&gt;
+  group_by(season_year) |&gt; summarize(observed = sum(complaints), expected = sum(expected), .groups = &#39;drop&#39;) |&gt;
+  arrange(season_year) |&gt; mutate(obs_change = observed - lag(observed),
+    pred_change = expected - lag(expected), remaining = obs_change - pred_change,
+    share = 100 * pred_change / obs_change) |&gt; filter(season_year == 2025)</code></pre>
+<div id="introduction" class="section level2">
+<h2>Introduction</h2>
+<p>During the 2025–26 heating season, NYC recorded its highest volume of
+heat and hot water complaints across the six seasons studied. Although
+colder weather may increase heating demand, complaint counts had also
+been rising during previous seasons. We investigate whether historical
+temperature patterns can account for the recent increase.</p>
+<div class="question">
+<p><strong>Research question.</strong> Can the 2025–26 spike in heat and
+hot water complaints be explained by cold weather, or were complaints
+higher than temperatures alone would predict?</p>
 </div>
-<div id="complaint-trends-and-temperature" class="section level2">
-<h2>Complaint trends and temperature</h2>
-<p>We combined NYC 311 HEAT/HOT WATER requests with NOAA daily mean
-temperature measurements from Central Park across six October–May
-heating seasons. Four dates in April 2024 had no complaint records, and
-April 15 was flagged as a possible backlog-registration day. Recorded
-complaints are retained in descriptive totals; all five dates are
-excluded from the primary daily models.</p>
-<p><img src="rq1_files/figure-html/season-trends-1.png" alt="" width="100%" /></p>
+<div class="kpi-grid">
+<div class="kpi">
+<p><span class="kpi-value">341,824</span></p>
+<p><span class="kpi-label">Recorded complaints in 2025–26</span></p>
+</div>
+<div class="kpi">
+<p><span class="kpi-value">+14.6%</span></p>
+<p><span class="kpi-label">Above weather-only prediction</span></p>
+</div>
+<div class="kpi">
+<p><span class="kpi-value">65.5%</span></p>
+<p><span class="kpi-label">Of the year-over-year increase reproduced by
+the weather model</span></p>
+</div>
+<div class="kpi">
+<p><span class="kpi-value">92.3%</span></p>
+<p><span class="kpi-label">Of the net prediction gap in October and
+November</span></p>
+</div>
+</div>
+<p><strong>Key findings</strong></p>
+<ul>
+<li><strong>Colder temperatures were strongly associated with more
+complaints.</strong> A 10°F decrease was associated with approximately
+78% more expected daily complaints under the weather-only model.</li>
+<li><strong>Temperature alone underestimated seasonal
+complaints.</strong> The historical weather-only model predicted 298,374
+complaints compared with 341,824 recorded complaints.</li>
+<li><strong>Weather reproduced much, but not all, of the
+increase.</strong> The model reproduced 65.5% of the observed
+year-over-year increase.</li>
+<li><strong>The prediction gap emerged early.</strong> October and
+November accounted for 92.3% of the net seasonal prediction gap.</li>
+<li><strong>Historical trends and outcome definition matter.</strong>
+The trend-adjusted model overpredicted seasonal complaints, and the
+prediction gap reversed when the outcome was restricted to complaints
+involving a lack of heat.</li>
+</ul>
+</div>
+<div id="data" class="section level2">
+<h2>Data</h2>
+<p>We combined <a
+href="https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2020-to-Present/erm2-nwe9/about_data">NYC
+311 HEAT/HOT WATER requests</a> with <a
+href="https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily">NOAA
+daily weather observations</a> from Central Park across six October–May
+heating seasons. The prepared dataset contains 1,484,130 recorded
+complaints aggregated into 1459 calendar days.</p>
+<p>Four dates (April 11–14, 2024) had no complaint records, and April 15
+was flagged as a possible backlog-registration day. Recorded complaints
+are retained in descriptive totals; all five dates are excluded from the
+primary daily models. The cause of the reporting gap is uncertain.</p>
+</div>
+<div id="descriptive-statistics" class="section level2">
+<h2>Descriptive statistics</h2>
+<pre class="r"><code>season_summary |&gt; mutate(highlight = season_year == 2025) |&gt;
+  ggplot(aes(season, total, fill = highlight)) + geom_col(width = .8) +
+  geom_text(aes(label = scales::comma(total)), vjust = -.4, size = 3.5) +
+  scale_fill_manual(values = c(&#39;FALSE&#39; = &#39;#4682B4&#39;, &#39;TRUE&#39; = &#39;#b85c38&#39;), guide = &#39;none&#39;) +
+  scale_y_continuous(labels = scales::comma, expand = expansion(mult = c(0,.12))) +
+  labs(x = NULL, y = &#39;Recorded complaints&#39;, title = &#39;Complaints increased across six heating seasons&#39;)</code></pre>
+<p><img src="rq1_files/figure-html/season-trends-1.png" alt="" width="100%" style="display: block; margin: auto;" /></p>
 <p>Recorded complaints increased from 178,418 in 2020–21 to 341,824 in
 2025–26. Compared with 2024–25, complaints increased by 21.9%, while
 mean daily temperature declined from 47.76°F to 45.95°F. Seasonal totals
 for 2023–24 may be incomplete.</p>
-<p><img src="rq1_files/figure-html/temperature-relationship-1.png" alt="" width="100%" /></p>
+<pre class="r"><code>rq1_df |&gt; filter(model_eligible) |&gt;
+  ggplot(aes(tavg, complaints, color = season)) +
+  geom_point(alpha = .13, size = 1) + geom_smooth(method = &#39;loess&#39;, se = FALSE, linewidth = .9) +
+  scale_color_viridis_d(end = .85) + scale_y_continuous(labels = scales::comma) +
+  labs(x = &#39;Daily mean temperature (°F)&#39;, y = &#39;Daily complaints&#39;, color = &#39;Heating season&#39;,
+       title = &#39;Temperature and daily complaint counts&#39;)</code></pre>
+<p><img src="rq1_files/figure-html/temperature-relationship-1.png" alt="" width="100%" style="display: block; margin: auto;" /></p>
 <p>The relationship was strongly negative and nonlinear on the original
 count scale. Complaint counts generally increased more rapidly at lower
 temperatures, and recent seasons often exhibited higher complaint counts
 at comparable temperatures.</p>
 </div>
-<div id="statistical-approach" class="section level2">
-<h2>Statistical approach</h2>
+<div id="regression-models" class="section level2">
+<h2>Regression models</h2>
 <p>We trained models using the first five heating seasons (1,211 days)
 and reserved 2025–26 (243 days) for out-of-sample prediction. The
 Poisson Pearson dispersion statistic was 164.55, motivating negative
@@ -428,6 +559,8 @@ binomial regression with a log link.</p>
 </tr>
 </tbody>
 </table>
+<pre class="r"><code>model_summary = imap_dfr(models, ~ tibble(Model = .y, AIC = AIC(.x))) |&gt; arrange(AIC)
+model_summary |&gt; knitr::kable(digits = 2)</code></pre>
 <table>
 <thead>
 <tr class="header">
@@ -459,6 +592,17 @@ associated with approximately 77.7% to 78.6% more expected daily
 complaints. Holding temperature and calendar variables constant, each
 additional heating season was associated with 10.0% higher expected
 daily counts.</p>
+<pre class="r"><code>val_train = train_df |&gt; filter(season_year &lt; 2024)
+val_test = train_df |&gt; filter(season_year == 2024)
+validation = imap_dfr(models, function(fit, name) {
+  vfit = MASS::glm.nb(formula(fit), data = val_train)
+  p = predict(vfit, newdata = val_test, type = &#39;response&#39;)
+  tibble(model = name, MAE = mean(abs(p-val_test$complaints)),
+         RMSE = sqrt(mean((p-val_test$complaints)^2)),
+         bias = 100 * sum(p-val_test$complaints)/sum(val_test$complaints))
+})
+validation |&gt; arrange(RMSE) |&gt; knitr::kable(digits = 2,
+  col.names = c(&#39;Model&#39;,&#39;MAE&#39;,&#39;RMSE&#39;,&#39;Seasonal bias (%)&#39;), caption = &#39;Historical validation: 2024–25&#39;)</code></pre>
 <table>
 <caption>Historical validation: 2024–25</caption>
 <thead>
@@ -502,9 +646,10 @@ errors. The weather-only model already underestimated complaints in
 historical validation. We retain it as the primary temperature-only
 benchmark rather than selecting a model using the held-out season.</p>
 </div>
-<div id="observed-versus-expected-complaints-in-202526"
-class="section level2">
-<h2>Observed versus expected complaints in 2025–26</h2>
+<div id="observed-vs.-expected-complaints" class="section level2">
+<h2>Observed vs. expected complaints</h2>
+<pre class="r"><code>pred_summary |&gt; mutate(across(c(observed, expected, gap), fmt)) |&gt;
+  knitr::kable(digits = 2, col.names = c(&#39;Model&#39;,&#39;Observed&#39;,&#39;Expected&#39;,&#39;Observed − expected&#39;,&#39;Difference (%)&#39;))</code></pre>
 <table>
 <colgroup>
 <col width="25%" />
@@ -558,27 +703,50 @@ class="section level2">
 Underprediction persisted with nonlinear temperature and calendar
 adjustment. The trend-adjusted model instead overpredicted the seasonal
 total by 38,415 complaints.</p>
-<p><img src="rq1_files/figure-html/cumulative-predictions-1.png" alt="" width="100%" /></p>
+<pre class="r"><code>bind_rows(pred |&gt; select(date, model, count = expected),
+          test_df |&gt; transmute(date, model = &#39;Observed&#39;, count = complaints)) |&gt;
+  group_by(model) |&gt; arrange(date, .by_group = TRUE) |&gt; mutate(cumulative = cumsum(count)) |&gt;
+  ungroup() |&gt; ggplot(aes(date, cumulative, color = model)) +
+  geom_line(aes(linewidth = model == &#39;Observed&#39;)) +
+  scale_linewidth_manual(values = c(&#39;TRUE&#39; = 1.3, &#39;FALSE&#39; = .8), guide = &#39;none&#39;) +
+  scale_color_manual(values = colors) + scale_y_continuous(labels = scales::comma) +
+  labs(title = &#39;Observed and expected cumulative complaints&#39;, subtitle = &#39;Held-out 2025–26 heating season&#39;,
+       x = NULL, y = &#39;Cumulative complaints&#39;, color = NULL)</code></pre>
+<p><img src="rq1_files/figure-html/cumulative-predictions-1.png" alt="" width="100%" style="display: block; margin: auto;" /></p>
 <p>Both weather-only models and the calendar-adjusted model
-underestimated seasonal totals. The trend-adjusted model initially
-tracked the observed curve more closely but subsequently overpredicted
-cumulative complaints.</p>
+underestimated seasonal totals, with gaps emerging early. The
+calendar-adjusted model had the best historical daily predictive
+performance but did not eliminate underprediction in 2025–26. The
+nonlinear weather model produced the largest seasonal underprediction.
+In contrast, the trend-adjusted model initially tracked the observed
+curve more closely but subsequently overpredicted cumulative
+complaints.</p>
 </div>
-<div id="when-did-the-prediction-gap-emerge" class="section level2">
-<h2>When did the prediction gap emerge?</h2>
-<p><img src="rq1_files/figure-html/monthly-gap-1.png" alt="" width="100%" /></p>
+<div id="monthly-prediction-patterns" class="section level2">
+<h2>Monthly prediction patterns</h2>
+<pre class="r"><code>monthly |&gt; ggplot(aes(month, gap, fill = gap &gt; 0)) + geom_col() +
+  geom_hline(yintercept = 0, color = &#39;grey35&#39;) +
+  scale_fill_manual(values = c(&#39;TRUE&#39; = &#39;#b85c38&#39;, &#39;FALSE&#39; = &#39;#4682B4&#39;), guide = &#39;none&#39;) +
+  scale_y_continuous(labels = scales::comma) +
+  labs(title = &#39;Weather-only prediction gap by month&#39;, x = NULL, y = &#39;Observed − expected complaints&#39;)</code></pre>
+<p><img src="rq1_files/figure-html/monthly-gap-1.png" alt="" width="100%" style="display: block; margin: auto;" /></p>
 <p>October and November accounted for <strong>92.3%</strong> of the net
 seasonal prediction gap. In contrast, December through February had only
 1.8% more complaints than predicted in aggregate. This exploratory
 finding identifies when the gap emerged, not why it occurred or whether
 the pattern was unique to 2025–26.</p>
 </div>
-<div
-id="how-much-of-the-year-over-year-increase-did-the-weather-model-reproduce"
-class="section level2">
-<h2>How much of the year-over-year increase did the weather model
-reproduce?</h2>
-<p><img src="rq1_files/figure-html/yearly-change-1.png" alt="" width="100%" /></p>
+<div id="year-over-year-increase" class="section level2">
+<h2>Year-over-year increase</h2>
+<pre class="r"><code>tibble(component = factor(c(&#39;Weather-predicted change&#39;,&#39;Remaining difference&#39;),
+                          levels = c(&#39;Weather-predicted change&#39;,&#39;Remaining difference&#39;)),
+       count = c(change$pred_change, change$remaining)) |&gt;
+  ggplot(aes(component, count, fill = component)) + geom_col(width = .6) +
+  geom_text(aes(label = fmt(count)), vjust = -.4) +
+  scale_fill_manual(values = c(&#39;#247a86&#39;,&#39;#b85c38&#39;), guide = &#39;none&#39;) +
+  scale_y_continuous(labels = scales::comma, expand = expansion(mult = c(0,.15))) +
+  labs(title = paste(&#39;Observed increase:&#39;, fmt(change$obs_change), &#39;complaints&#39;), x = NULL, y = &#39;Change in complaints&#39;)</code></pre>
+<p><img src="rq1_files/figure-html/yearly-change-1.png" alt="" width="100%" style="display: block; margin: auto;" /></p>
 <p>The observed increase was 61,397 complaints, compared with a
 weather-predicted increase of 40,196. Thus, the model reproduced
 <strong>65.5%</strong> of the increase, leaving 21,201 complaints not
@@ -588,6 +756,21 @@ is descriptive, not a causal decomposition.</p>
 </div>
 <div id="sensitivity-analyses" class="section level2">
 <h2>Sensitivity analyses</h2>
+<pre class="r"><code>stopifnot(!anyNA(train_df$temp_3day), !anyNA(test_df$temp_3day))
+lag_fit = MASS::glm.nb(complaints ~ temp_3day, data = train_df)
+heat_fit = MASS::glm.nb(heating_complaints ~ tavg, data = train_df)
+backlog_train = rq1_df |&gt; filter(season_year &lt; 2025, model_eligible | date == as.Date(&#39;2024-04-15&#39;), !is.na(complaints))
+backlog_fit = MASS::glm.nb(complaints ~ tavg, data = backlog_train)
+sensitivity = tibble(
+  model = c(&#39;Same-day temperature&#39;,&#39;Three-day mean temperature&#39;,&#39;Nonlinear temperature&#39;,&#39;Heating complaints only&#39;,&#39;Include April 15&#39;),
+  observed = c(rep(primary$observed, 3), sum(test_df$heating_complaints), primary$observed),
+  expected = c(primary$expected, sum(predict(lag_fit, test_df, type = &#39;response&#39;)),
+               sum(pred$expected[pred$model == &#39;Nonlinear weather&#39;]),
+               sum(predict(heat_fit, test_df, type = &#39;response&#39;)),
+               sum(predict(backlog_fit, test_df, type = &#39;response&#39;)))) |&gt;
+  mutate(percent = 100*(observed-expected)/expected)
+sensitivity |&gt; mutate(across(c(observed,expected),fmt)) |&gt;
+  knitr::kable(digits = 2, col.names = c(&#39;Specification&#39;,&#39;Observed&#39;,&#39;Expected&#39;,&#39;Difference (%)&#39;))</code></pre>
 <table>
 <thead>
 <tr class="header">
@@ -639,8 +822,20 @@ constrain subgroup predictions to sum to the combined prediction, so
 these results alone cannot establish the contribution of hot-water-only
 complaints.</p>
 </div>
-<div id="limitations-and-conclusion" class="section level2">
-<h2>Limitations and conclusion</h2>
+<div id="discussion" class="section level2">
+<h2>Discussion</h2>
+<p>Colder weather was strongly associated with combined heat and hot
+water complaints, and the historical weather-only model reproduced
+approximately 65.5% of the year-over-year increase. Nevertheless, the
+observed total exceeded the weather-only prediction, particularly early
+in the heating season. The reversal for heating-only complaints and the
+trend model’s overprediction highlight the importance of complaint
+composition, calendar patterns, and historical changes. These findings
+are model-based associations rather than causal estimates.</p>
+</div>
+<div id="limitations" class="section level2">
+<h2>Limitations</h2>
+<div class="limitations">
 <p>311 requests reflect reported complaints, not verified heating
 failures. Repeated reporting, changes in reporting behavior, the April
 2024 reporting gap, and the use of Central Park temperature as a
@@ -649,15 +844,11 @@ citywide proxy limit interpretation. Residual autocorrelation (lag 1:
 model. The trend model extrapolates from only five historical seasons,
 and seasonal predictions are point estimates without formal prediction
 intervals.</p>
-<p><strong>Conclusion:</strong> Colder weather was strongly associated
-with combined heat and hot water complaints, and the historical
-weather-only model reproduced approximately 65.5% of the year-over-year
-increase. Nevertheless, the observed total exceeded the weather-only
-prediction, particularly early in the heating season. The reversal for
-heating-only complaints and the trend model’s overprediction highlight
-the importance of complaint composition, calendar patterns, and
-historical changes. These findings are model-based associations rather
-than causal estimates.</p>
+<p>The strong residual dependence also means conventional model-based
+uncertainty estimates should be interpreted cautiously. The
+observed–expected gaps are descriptive and do not establish statistical
+significance.</p>
+</div>
 </div>
 <div id="reproducibility" class="section level2">
 <h2>Reproducibility</h2>
