@@ -1,5 +1,5 @@
 ---
-title: "rq1"
+title: "Can Colder Weather Explain the Rise in NYC Heating Complaints?"
 output:
   html_document:
     toc: true
