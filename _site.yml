@@ -6,6 +6,8 @@ navbar:
   left:
     - text: "Home"
       href: index.html
+    - text: "Temperature & Complaints"
+      href: rq1.html
     - text: "Complaint Handling"
       href: rq3.html
     - text: "About"

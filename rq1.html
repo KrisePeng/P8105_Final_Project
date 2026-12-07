@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+
+
+<title>rq1</title>
+
+<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/flatly.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
+<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
+
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">Cold Apartments</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="rq1.html">Temperature &amp; Complaints</a>
+</li>
+<li>
+  <a href="rq3.html">Complaint Handling</a>
+</li>
+<li>
+  <a href="about.html">About</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li>
+  <a href="https://github.com/KrisePeng/P8105_Final_Project">
+    <span class="fa fa-github fa-lg"></span>
+     
+  </a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
+
+
+<h1 class="title toc-ignore">rq1</h1>
+
+</div>
+
+
+<div id="research-question" class="section level2">
+<h2>Research question</h2>
+<p>Can colder weather account for the 2025–26 increase in recorded NYC
+heat and hot water complaints, or were complaint counts higher than
+historical temperature patterns would predict?</p>
+<p><strong>Key finding:</strong> The historical weather-only model
+reproduced 65.5% of the observed year-over-year increase. However, total
+complaints exceeded its prediction, with most of the net prediction gap
+emerging in October and November. This result is sensitive to how the
+complaint outcome is defined.</p>
+</div>
+<div id="complaint-trends-and-temperature" class="section level2">
+<h2>Complaint trends and temperature</h2>
+<p>We combined NYC 311 HEAT/HOT WATER requests with NOAA daily mean
+temperature measurements from Central Park across six October–May
+heating seasons. Four dates in April 2024 had no complaint records, and
+April 15 was flagged as a possible backlog-registration day. Recorded
+complaints are retained in descriptive totals; all five dates are
+excluded from the primary daily models.</p>
+<p><img src="rq1_files/figure-html/season-trends-1.png" alt="" width="100%" /></p>
+<p>Recorded complaints increased from 178,418 in 2020–21 to 341,824 in
+2025–26. Compared with 2024–25, complaints increased by 21.9%, while
+mean daily temperature declined from 47.76°F to 45.95°F. Seasonal totals
+for 2023–24 may be incomplete.</p>
+<p><img src="rq1_files/figure-html/temperature-relationship-1.png" alt="" width="100%" /></p>
+<p>The relationship was strongly negative and nonlinear on the original
+count scale. Complaint counts generally increased more rapidly at lower
+temperatures, and recent seasons often exhibited higher complaint counts
+at comparable temperatures.</p>
+</div>
+<div id="statistical-approach" class="section level2">
+<h2>Statistical approach</h2>
+<p>We trained models using the first five heating seasons (1,211 days)
+and reserved 2025–26 (243 days) for out-of-sample prediction. The
+Poisson Pearson dispersion statistic was 164.55, motivating negative
+binomial regression with a log link.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Predictors</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Weather only</td>
+<td>Daily mean temperature</td>
+</tr>
+<tr class="even">
+<td>Nonlinear weather</td>
+<td>Natural cubic spline of temperature (3 df)</td>
+</tr>
+<tr class="odd">
+<td>Calendar adjusted</td>
+<td>Temperature, month, weekday</td>
+</tr>
+<tr class="even">
+<td>Trend adjusted</td>
+<td>Temperature, month, weekday, heating-season index</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th align="left">Model</th>
+<th align="right">AIC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Trend adjusted</td>
+<td align="right">16434.51</td>
+</tr>
+<tr class="even">
+<td align="left">Calendar adjusted</td>
+<td align="right">16640.95</td>
+</tr>
+<tr class="odd">
+<td align="left">Nonlinear weather</td>
+<td align="right">17128.33</td>
+</tr>
+<tr class="even">
+<td align="left">Weather only</td>
+<td align="right">17251.30</td>
+</tr>
+</tbody>
+</table>
+<p>Across the three log-linear temperature models, a 10°F decrease was
+associated with approximately 77.7% to 78.6% more expected daily
+complaints. Holding temperature and calendar variables constant, each
+additional heating season was associated with 10.0% higher expected
+daily counts.</p>
+<table>
+<caption>Historical validation: 2024–25</caption>
+<thead>
+<tr class="header">
+<th align="left">Model</th>
+<th align="right">MAE</th>
+<th align="right">RMSE</th>
+<th align="right">Seasonal bias (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Calendar adjusted</td>
+<td align="right">248.22</td>
+<td align="right">391.67</td>
+<td align="right">-14.96</td>
+</tr>
+<tr class="even">
+<td align="left">Trend adjusted</td>
+<td align="right">312.81</td>
+<td align="right">467.75</td>
+<td align="right">18.35</td>
+</tr>
+<tr class="odd">
+<td align="left">Weather only</td>
+<td align="right">310.55</td>
+<td align="right">487.30</td>
+<td align="right">-11.48</td>
+</tr>
+<tr class="even">
+<td align="left">Nonlinear weather</td>
+<td align="right">318.35</td>
+<td align="right">554.86</td>
+<td align="right">-18.10</td>
+</tr>
+</tbody>
+</table>
+<p>The trend-adjusted model had the lowest training AIC, while the
+calendar-adjusted model had the lowest historical daily prediction
+errors. The weather-only model already underestimated complaints in
+historical validation. We retain it as the primary temperature-only
+benchmark rather than selecting a model using the held-out season.</p>
+</div>
+<div id="observed-versus-expected-complaints-in-202526"
+class="section level2">
+<h2>Observed versus expected complaints in 2025–26</h2>
+<table>
+<colgroup>
+<col width="25%" />
+<col width="12%" />
+<col width="12%" />
+<col width="28%" />
+<col width="21%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Model</th>
+<th align="left">Observed</th>
+<th align="left">Expected</th>
+<th align="left">Observed − expected</th>
+<th align="right">Difference (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Calendar adjusted</td>
+<td align="left">341,824</td>
+<td align="left">287,820</td>
+<td align="left">54,004</td>
+<td align="right">18.76</td>
+</tr>
+<tr class="even">
+<td align="left">Nonlinear weather</td>
+<td align="left">341,824</td>
+<td align="left">267,648</td>
+<td align="left">74,176</td>
+<td align="right">27.71</td>
+</tr>
+<tr class="odd">
+<td align="left">Trend adjusted</td>
+<td align="left">341,824</td>
+<td align="left">380,239</td>
+<td align="left">-38,415</td>
+<td align="right">-10.10</td>
+</tr>
+<tr class="even">
+<td align="left">Weather only</td>
+<td align="left">341,824</td>
+<td align="left">298,374</td>
+<td align="left">43,450</td>
+<td align="right">14.56</td>
+</tr>
+</tbody>
+</table>
+<p>The observed total of <strong>341,824</strong> was
+<strong>14.6%</strong> above the weather-only prediction of 298,374.
+Underprediction persisted with nonlinear temperature and calendar
+adjustment. The trend-adjusted model instead overpredicted the seasonal
+total by 38,415 complaints.</p>
+<p><img src="rq1_files/figure-html/cumulative-predictions-1.png" alt="" width="100%" /></p>
+<p>Both weather-only models and the calendar-adjusted model
+underestimated seasonal totals. The trend-adjusted model initially
+tracked the observed curve more closely but subsequently overpredicted
+cumulative complaints.</p>
+</div>
+<div id="when-did-the-prediction-gap-emerge" class="section level2">
+<h2>When did the prediction gap emerge?</h2>
+<p><img src="rq1_files/figure-html/monthly-gap-1.png" alt="" width="100%" /></p>
+<p>October and November accounted for <strong>92.3%</strong> of the net
+seasonal prediction gap. In contrast, December through February had only
+1.8% more complaints than predicted in aggregate. This exploratory
+finding identifies when the gap emerged, not why it occurred or whether
+the pattern was unique to 2025–26.</p>
+</div>
+<div
+id="how-much-of-the-year-over-year-increase-did-the-weather-model-reproduce"
+class="section level2">
+<h2>How much of the year-over-year increase did the weather model
+reproduce?</h2>
+<p><img src="rq1_files/figure-html/yearly-change-1.png" alt="" width="100%" /></p>
+<p>The observed increase was 61,397 complaints, compared with a
+weather-predicted increase of 40,196. Thus, the model reproduced
+<strong>65.5%</strong> of the increase, leaving 21,201 complaints not
+captured by the predicted change. This comparison applies the same model
+to both seasons; 2024–25 is in-sample and 2025–26 is out-of-sample. It
+is descriptive, not a causal decomposition.</p>
+</div>
+<div id="sensitivity-analyses" class="section level2">
+<h2>Sensitivity analyses</h2>
+<table>
+<thead>
+<tr class="header">
+<th align="left">Specification</th>
+<th align="left">Observed</th>
+<th align="left">Expected</th>
+<th align="right">Difference (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Same-day temperature</td>
+<td align="left">341,824</td>
+<td align="left">298,374</td>
+<td align="right">14.56</td>
+</tr>
+<tr class="even">
+<td align="left">Three-day mean temperature</td>
+<td align="left">341,824</td>
+<td align="left">297,598</td>
+<td align="right">14.86</td>
+</tr>
+<tr class="odd">
+<td align="left">Nonlinear temperature</td>
+<td align="left">341,824</td>
+<td align="left">267,648</td>
+<td align="right">27.71</td>
+</tr>
+<tr class="even">
+<td align="left">Heating complaints only</td>
+<td align="left">303,434</td>
+<td align="left">320,460</td>
+<td align="right">-5.31</td>
+</tr>
+<tr class="odd">
+<td align="left">Include April 15</td>
+<td align="left">341,824</td>
+<td align="left">295,503</td>
+<td align="right">15.68</td>
+</tr>
+</tbody>
+</table>
+<p>Underprediction of the combined outcome persisted with alternative
+temperature specifications and inclusion of April 15. However,
+restricting the outcome to complaints involving a lack of heat reversed
+the direction of the prediction gap. The main finding is therefore
+sensitive to outcome definition. The independently fitted models do not
+constrain subgroup predictions to sum to the combined prediction, so
+these results alone cannot establish the contribution of hot-water-only
+complaints.</p>
+</div>
+<div id="limitations-and-conclusion" class="section level2">
+<h2>Limitations and conclusion</h2>
+<p>311 requests reflect reported complaints, not verified heating
+failures. Repeated reporting, changes in reporting behavior, the April
+2024 reporting gap, and the use of Central Park temperature as a
+citywide proxy limit interpretation. Residual autocorrelation (lag 1:
+0.803) indicates temporal dependence not captured by the weather-only
+model. The trend model extrapolates from only five historical seasons,
+and seasonal predictions are point estimates without formal prediction
+intervals.</p>
+<p><strong>Conclusion:</strong> Colder weather was strongly associated
+with combined heat and hot water complaints, and the historical
+weather-only model reproduced approximately 65.5% of the year-over-year
+increase. Nevertheless, the observed total exceeded the weather-only
+prediction, particularly early in the heating season. The reversal for
+heating-only complaints and the trend model’s overprediction highlight
+the importance of complaint composition, calendar patterns, and
+historical changes. These findings are model-based associations rather
+than causal estimates.</p>
+</div>
+<div id="reproducibility" class="section level2">
+<h2>Reproducibility</h2>
+<p>Full exploratory analysis, data preparation and model diagnostics are
+available in the <a
+href="https://github.com/KrisePeng/P8105_Final_Project">project
+repository</a>, including the RQ1 analysis and modeling scripts in the
+<code>rq1/</code> directory.</p>
+</div>
+
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
