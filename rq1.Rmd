@@ -6,6 +6,7 @@ output:
     toc_float: true
     code_folding: hide
 ---
+
 ```{css, echo=FALSE}
 h2 { color: #1f3a5f; margin-top: 1.8em; padding-bottom: 6px; border-bottom: 1px solid #e3e8ef; }
 h3 { color: #2d4a6b; margin-top: 1.4em; }
@@ -36,7 +37,8 @@ rq1_df = read_csv(here::here('Data processing', 'data', 'processed', 'rq1_daily.
   mutate(date = as.Date(date), month = factor(lubridate::month(date, label = TRUE), ordered = FALSE),
          weekday = factor(wday(date, label = TRUE), ordered = FALSE)) |>
   arrange(date)
-train_df = rq1_df |> filter(model_eligible, season_year < 2025)
+model_df = rq1_df |> filter(model_eligible)
+train_df = model_df |> filter(season_year < 2025)
 test_df = rq1_df |> filter(model_eligible, season_year == 2025)
 stopifnot(nrow(train_df) == 1211, nrow(test_df) == 243,
           !anyNA(train_df$complaints), !anyNA(test_df$complaints),
@@ -50,6 +52,7 @@ models = list(
   'Trend adjusted' = MASS::glm.nb(complaints ~ tavg + month + weekday + year_index, data = train_df)
 )
 fmt = function(x) scales::comma(round(x))
+temp_effect = 100 * (exp(-10 * coef(models[["Weather only"]])["tavg"]) - 1)
 pct = function(x) sprintf('%.1f%%', x)
 colors = c('Observed' = '#202b33', 'Weather only' = '#b85c38',
            'Nonlinear weather' = '#8064a2', 'Calendar adjusted' = '#4682B4',
@@ -117,7 +120,7 @@ During the 2025–26 heating season, NYC recorded its highest volume of heat and
 
 **Key findings**
 
-- **Colder temperatures were strongly associated with more complaints.** A 10°F decrease was associated with approximately `r round(100 * (exp(-10 * coef(models[['Weather only']])[['tavg']]) - 1))`% more expected daily complaints under the weather-only model.
+- **Colder temperatures were strongly associated with more complaints.** A 10°F decrease was associated with approximately `r round(temp_effect)`% more expected daily complaints under the weather-only model.
 - **Temperature alone underestimated seasonal complaints.** The historical weather-only model predicted `r fmt(primary$expected)` complaints compared with `r fmt(primary$observed)` recorded complaints.
 - **Weather reproduced much, but not all, of the increase.** The model reproduced `r pct(change$share)` of the observed year-over-year increase.
 - **The prediction gap emerged early.** October and November accounted for `r pct(early_share)` of the net seasonal prediction gap.
@@ -131,6 +134,12 @@ Four dates (April 11–14, 2024) had no complaint records, and April 15 was flag
 
 ## Descriptive statistics
 
+```{r season-summary}
+season_summary |> mutate(total = fmt(total)) |>
+  select(season, days, observed_days, total, temperature) |>
+  knitr::kable(digits = 2, col.names = c("Season", "Days", "Observed days", "Total complaints", "Mean temperature (°F)"))
+```
+
 ```{r season-trends}
 season_summary |> mutate(highlight = season_year == 2025) |>
   ggplot(aes(season, total, fill = highlight)) + geom_col(width = .8) +
@@ -142,16 +151,133 @@ season_summary |> mutate(highlight = season_year == 2025) |>
 
 Recorded complaints increased from `r fmt(first(season_summary$total))` in 2020–21 to `r fmt(last(season_summary$total))` in 2025–26. Compared with 2024–25, complaints increased by `r pct(100 * change$obs_change / (primary$observed - change$obs_change))`, while mean daily temperature declined from `r round(season_summary$temperature[season_summary$season_year == 2024], 2)`°F to `r round(season_summary$temperature[season_summary$season_year == 2025], 2)`°F. Seasonal totals for 2023–24 may be incomplete.
 
-```{r temperature-relationship}
-rq1_df |> filter(model_eligible) |>
-  ggplot(aes(tavg, complaints, color = season)) +
-  geom_point(alpha = .13, size = 1) + geom_smooth(method = 'loess', se = FALSE, linewidth = .9) +
-  scale_color_viridis_d(end = .85) + scale_y_continuous(labels = scales::comma) +
-  labs(x = 'Daily mean temperature (°F)', y = 'Daily complaints', color = 'Heating season',
-       title = 'Temperature and daily complaint counts')
+### Temperature across heating seasons
+
+```{r season-temperature}
+temperature_plot =
+  rq1_df |>
+  ggplot(
+    aes(
+      x = season,
+      y = tavg,
+      fill = season_year == 2025
+    )
+  ) +
+  geom_boxplot(alpha = 0.8) +
+  scale_fill_manual(
+    values = c(
+      "FALSE" = "steelblue",
+      "TRUE" = "firebrick"
+    ),
+    guide = "none"
+  ) +
+  geom_hline(
+    yintercept = 32,
+    linetype = "dashed",
+    color = "gray40"
+  ) +
+  labs(
+    title = "Daily Temperature Across Heating Seasons",
+    x = "Heating Season",
+    y = "Daily Mean Temperature (°F)",
+    caption = "The dashed line indicates the freezing point (32°F)."
+  )
+
+temperature_plot
+```
+
+The 2025–26 heating season had a lower median daily temperature than the previous five seasons, but the temperature distributions overlapped substantially.
+
+### Daily temperature and complaint patterns
+
+```{r daily-patterns, fig.height=6.5}
+daily_plot =
+  rq1_df |>
+  select(
+    date,
+    season,
+    complaints,
+    tavg
+  ) |>
+  pivot_longer(
+    cols = c(complaints, tavg),
+    names_to = "variable",
+    values_to = "value"
+  ) |>
+  mutate(
+    variable = recode(
+      variable,
+      complaints = "Daily Complaints",
+      tavg = "Daily Temperature (°F)"
+    )
+  ) |>
+  ggplot(
+    aes(
+      x = date,
+      y = value,
+      group = season
+    )
+  ) +
+  geom_line(
+    color = "steelblue",
+    alpha = 0.8
+  ) +
+  facet_wrap(
+    ~ variable,
+    scales = "free_y",
+    ncol = 1
+  ) +
+  labs(
+    title = "Daily Temperature and Heating Complaint Patterns",
+    x = NULL,
+    y = NULL
+  )
+
+plotly::ggplotly(daily_plot)
+```
+
+Daily complaint counts exhibited a clear seasonal pattern, generally increasing as temperatures declined during winter and decreasing as temperatures rose toward spring. The 2025–26 heating season also exhibited the highest recorded daily complaint peak among the six seasons. Missing complaint dates in April 2024 are retained as missing rather than interpreted as zero complaints.
+
+### Relationship between temperature and complaints
+
+```{r temperature-relationship, fig.height=5.5}
+temp_complaint_plot =
+  model_df |>
+  ggplot(
+    aes(
+      x = tavg,
+      y = complaints,
+      color = season
+    )
+  ) +
+  geom_point(alpha = 0.2) +
+  geom_smooth(
+    method = "loess",
+    se = FALSE
+  ) +
+  scale_color_viridis_d(end = 0.9) +
+  labs(
+    title = "Temperature–Complaint Relationship by Heating Season",
+    x = "Daily Mean Temperature (°F)",
+    y = "Daily Complaint Count",
+    color = "Heating Season"
+  )
+
+plotly::ggplotly(temp_complaint_plot)
 ```
 
 The relationship was strongly negative and nonlinear on the original count scale. Complaint counts generally increased more rapidly at lower temperatures, and recent seasons often exhibited higher complaint counts at comparable temperatures.
+
+### Correlation analysis
+
+```{r correlations}
+correlation_summary = model_df |>
+  summarize(pearson = cor(tavg, complaints),
+            spearman = cor(tavg, complaints, method = "spearman"))
+correlation_summary |> knitr::kable(digits = 4)
+```
+
+Daily temperature was strongly negatively correlated with complaint counts (Pearson: `r round(correlation_summary$pearson, 3)`; Spearman: `r round(correlation_summary$spearman, 3)`).
 
 ## Regression models
 
@@ -196,8 +322,27 @@ pred_summary |> mutate(across(c(observed, expected, gap), fmt)) |>
 
 The observed total of **`r fmt(primary$observed)`** was **`r pct(primary$percent)`** above the weather-only prediction of `r fmt(primary$expected)`. Underprediction persisted with nonlinear temperature and calendar adjustment. The trend-adjusted model instead overpredicted the seasonal total by `r fmt(abs(trend$gap))` complaints.
 
+### Daily complaint predictions
+
+```{r daily-predictions}
+pred |> filter(model == "Weather only") |>
+  select(date, observed, expected) |>
+  pivot_longer(-date, names_to = "series", values_to = "count") |>
+  mutate(series = recode(series, observed = "Observed", expected = "Weather only")) |>
+  ggplot(aes(date, count, color = series)) +
+  geom_line(alpha = .8) + scale_color_manual(values = colors) +
+  scale_y_continuous(labels = scales::comma) +
+  labs(title = "Observed and expected daily complaints",
+       subtitle = "Held-out 2025–26 heating season", x = NULL,
+       y = "Daily complaints", color = NULL)
+```
+
+The weather-only model captured several major winter peaks, but substantially underpredicted complaints in October and November.
+
+### Cumulative complaint predictions
+
 ```{r cumulative-predictions}
-bind_rows(pred |> select(date, model, count = expected),
+cumulative_plot = bind_rows(pred |> select(date, model, count = expected),
           test_df |> transmute(date, model = 'Observed', count = complaints)) |>
   group_by(model) |> arrange(date, .by_group = TRUE) |> mutate(cumulative = cumsum(count)) |>
   ungroup() |> ggplot(aes(date, cumulative, color = model)) +
@@ -206,6 +351,8 @@ bind_rows(pred |> select(date, model, count = expected),
   scale_color_manual(values = colors) + scale_y_continuous(labels = scales::comma) +
   labs(title = 'Observed and expected cumulative complaints', subtitle = 'Held-out 2025–26 heating season',
        x = NULL, y = 'Cumulative complaints', color = NULL)
+
+cumulative_plot
 ```
 
 Both weather-only models and the calendar-adjusted model underestimated seasonal totals, with gaps emerging early. The calendar-adjusted model had the best historical daily predictive performance but did not eliminate underprediction in 2025–26. The nonlinear weather model produced the largest seasonal underprediction. In contrast, the trend-adjusted model initially tracked the observed curve more closely but subsequently overpredicted cumulative complaints.
@@ -259,13 +406,45 @@ sensitivity |> mutate(across(c(observed,expected),fmt)) |>
 
 Underprediction of the combined outcome persisted with alternative temperature specifications and inclusion of April 15. However, restricting the outcome to complaints involving a lack of heat reversed the direction of the prediction gap. The main finding is therefore sensitive to outcome definition. The independently fitted models do not constrain subgroup predictions to sum to the combined prediction, so these results alone cannot establish the contribution of hot-water-only complaints.
 
-## Discussion
+### Complaint composition
+
+```{r complaint-composition}
+composition = rq1_df |> group_by(season) |>
+  summarize(total = sum(complaints, na.rm = TRUE),
+            heating = sum(heating_complaints, na.rm = TRUE),
+            hot_water = sum(hot_water_only, na.rm = TRUE),
+            heating_pct = 100 * heating / total, .groups = "drop")
+composition |> knitr::kable(digits = 2, col.names = c("Season", "Total", "Heating-related", "Hot-water-only", "Heating-related (%)"))
+stopifnot(all(rq1_df$complaints == rq1_df$heating_complaints + rq1_df$hot_water_only, na.rm = TRUE))
+```
+
+The heating-related share was relatively stable across seasons. The change in prediction direction cannot be attributed to a major change in complaint composition on this evidence alone.
+
+## Model diagnostics
 
 ```{r residual-check, include=FALSE}
 resid_2024 = train_df |> mutate(resid = residuals(models[['Weather only']], type = 'pearson')) |>
   filter(season_year == 2024) |> arrange(date)
 lag1 = as.numeric(acf(resid_2024$resid, plot = FALSE)$acf[2])
 ```
+
+
+```{r residual-plot}
+train_df |>
+  mutate(fitted_count = fitted(models[["Weather only"]]),
+         pearson_residual = residuals(models[["Weather only"]], type = "pearson")) |>
+  ggplot(aes(fitted_count, pearson_residual)) + geom_point(alpha = .3) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "#b85c38") +
+  geom_smooth(se = FALSE) + labs(x = "Fitted complaints", y = "Pearson residual")
+```
+
+```{r residual-acf}
+acf(resid_2024$resid, main = "Residual autocorrelation (2024–25)")
+```
+
+The residual plot shows systematic deviations from zero, and the lag-1 residual autocorrelation is `r round(lag1, 4)`. Conventional model-based uncertainty estimates may therefore underestimate uncertainty.
+
+## Discussion
 
 Colder weather was strongly associated with combined heat and hot water complaints, and the historical weather-only model reproduced approximately `r pct(change$share)` of the year-over-year increase. Nevertheless, the observed total exceeded the weather-only prediction, particularly early in the heating season. The reversal for heating-only complaints and the trend model's overprediction highlight the importance of complaint composition, calendar patterns, and historical changes. These findings are model-based associations rather than causal estimates.
 
