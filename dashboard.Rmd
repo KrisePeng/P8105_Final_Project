@@ -123,25 +123,25 @@ Row {data-height=130}
 ### complaints per 1,000 renter households per season
 
 ```{r}
-valueBox(round(city_rate), icon = "fa-fire", color = "primary")
+valueBox(round(city_rate), color = "primary")
 ```
 
 ### of complaints come from 10 ZCTAs with `r pct(top10$share_renters)` of renters
 
 ```{r}
-valueBox(pct(top10$share_complaints), icon = "fa-map-marker", color = "primary")
+valueBox(pct(top10$share_complaints), color = "primary")
 ```
 
 ### the complaint rate at 20-30% poverty, vs under 10%
 
 ```{r}
-valueBox(str_c(dec(rr2("poverty_grp20-30%"), 1), " times"), icon = "fa-users", color = "primary")
+valueBox(str_c(dec(rr2("poverty_grp20-30%"), 1), " times"), color = "primary")
 ```
 
 ### complaint rate per 10 points more pre-1940 housing
 
 ```{r}
-valueBox(str_c("+", round(100 * (rr2("old_10") - 1)), "%"), icon = "fa-building", color = "primary")
+valueBox(str_c("+", round(100 * (rr2("old_10") - 1)), "%"), color = "primary")
 ```
 
 Row

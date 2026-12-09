@@ -120,11 +120,13 @@ During the 2025–26 heating season, NYC recorded its highest volume of heat and
 
 **Key findings**
 
-- **Colder temperatures were strongly associated with more complaints.** A 10°F decrease was associated with approximately `r round(temp_effect)`% more expected daily complaints under the weather-only model.
-- **Temperature alone underestimated seasonal complaints.** The historical weather-only model predicted `r fmt(primary$expected)` complaints compared with `r fmt(primary$observed)` recorded complaints.
-- **Weather reproduced much, but not all, of the increase.** The model reproduced `r pct(change$share)` of the observed year-over-year increase.
-- **The prediction gap emerged early.** October and November accounted for `r pct(early_share)` of the net seasonal prediction gap.
-- **Historical trends and outcome definition matter.** The trend-adjusted model overpredicted seasonal complaints, and the prediction gap reversed when the outcome was restricted to complaints involving a lack of heat.
+- Colder weather is an important predictor of heat and hot water complaints, but **temperature alone cannot fully account for the recent increase**. Even after accounting for colder temperatures, recorded complaints in 2025–26 were higher than historically expected.
+
+- Colder temperatures account for a substantial portion of the year-over-year increase in the model, which reproduced **`r pct(change$share)` of the observed increase**. This suggests that weather is only part of the explanation.
+
+- The excess complaints were concentrated at the beginning of the heating season rather than during the coldest months. October and November accounted for `r pct(early_share)` of the net seasonal prediction gap, suggesting that factors beyond cold weather may have contributed to the increase.
+
+- The increase should not necessarily be interpreted as a worsening of heating conditions alone. When the analysis was restricted to complaints involving a lack of heat, the weather-only model no longer underestimated seasonal complaints, highlighting the importance of distinguishing between different types of complaints.
 
 ## Data
 
