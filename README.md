@@ -53,6 +53,8 @@ The raw 311 and PLUTO files and the complaint-level `.rds` files are too large f
 ```
 ├── index.Rmd, about.Rmd          Home and About pages
 ├── rq1.Rmd, rq2.Rmd, rq3.Rmd     One website page per question
+├── report.Rmd                    Project report
+├── dashboard.Rmd                 Interactive dashboard (flexdashboard)
 ├── _site.yml                     Website navigation and theme
 ├── *.html, *_files/, site_libs/  Rendered website (do not edit by hand)
 ├── proposal.Rmd                  Project proposal
@@ -89,7 +91,7 @@ The files must be run in this order, because each step reads what an earlier ste
 2. **RQ1:** `Data processing/rq1/rq1_datacleaning.Rmd`, then `rq1/rq1_analysis.Rmd` and `rq1/rq1_modeling.Rmd`
 3. **RQ2:** `Data processing/clean_rq2.Rmd`, `rq2_analysis.Rmd`, `rq2_models.Rmd`
 4. **RQ3:** `Data processing/rq3_analysis.Rmd`, `rq3_models.Rmd`, `rq3_extensions.Rmd` (the last one also needs the RQ1 daily file)
-5. **Website:** `rmarkdown::render_site()` from the project root
+5. **Website:** `rmarkdown::render_site()` from the project root, then the dashboard with `rmarkdown::render("dashboard.Rmd", output_format = "flexdashboard::flex_dashboard")`
 
 Notes:
 
@@ -98,4 +100,4 @@ Notes:
 - Complaint counts on NYC Open Data can change over time. The cleaning files check that the download matches our snapshot (1,484,133 records; 1,484,130 after cleaning) and stop if it does not.
 - `Data processing/download_311.Rmd`, `download_pluto.Rmd`, `acs_from_csv.Rmd`, `clean_rq3.Rmd`, and the `rq3_*.Rmd` files use paths relative to `Data processing/`, so knit them with the knit directory set to the document directory (the RStudio default).
 
-R packages used: `tidyverse`, `lubridate`, `httr`, `janitor`, `here`, `broom`, `modelr`, `MASS`, `scales`, `plotly`, `sf`, `tigris`, `knitr`, `rmarkdown`.
+R packages used: `tidyverse`, `lubridate`, `httr`, `janitor`, `here`, `broom`, `modelr`, `MASS`, `scales`, `plotly`, `sf`, `tigris`, `flexdashboard`, `knitr`, `rmarkdown`.

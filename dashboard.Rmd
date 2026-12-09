@@ -1,0 +1,361 @@
+---
+title: "Cold Apartments: Dashboard"
+output:
+  flexdashboard::flex_dashboard:
+    orientation: rows
+    vertical_layout: fill
+    theme: flatly
+    source_code: embed
+    navbar:
+      - { title: "Home", href: "index.html", align: right }
+      - { title: "Report", href: "report.html", align: right }
+      - { title: "GitHub", href: "https://github.com/KrisePeng/P8105_Final_Project", align: right }
+---
+
+```{r setup, include = FALSE}
+# This file is not rendered with the Knit button. From the project root, run:
+#   rmarkdown::render("dashboard.Rmd", output_format = "flexdashboard::flex_dashboard")
+
+library(tidyverse)
+library(sf)
+library(plotly)
+library(flexdashboard)
+
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+
+processed_dir = here::here("Data processing", "data", "processed")
+
+income_levels = c("Q1 (lowest)", "Q2", "Q3", "Q4", "Q5 (highest)")
+
+num = function(x) scales::comma(round(x))
+pct = function(x, accuracy = 1) scales::percent(x, accuracy = accuracy)
+dec = function(x, digits = 2) format(round(x, digits), nsmall = digits)
+
+borough_colors = c(
+  "Bronx" = "#b85c38", "Brooklyn" = "#4682B4", "Manhattan" = "#8064a2",
+  "Queens" = "#247a86", "Staten Island" = "#c9a227")
+
+income_colors = setNames(viridisLite::viridis(5, end = 0.9), income_levels)
+
+# ---- RQ1: daily complaints and temperature ----
+rq1_daily = read_csv(file.path(processed_dir, "rq1_daily.csv"))
+
+train_df = rq1_daily |> filter(model_eligible, season_year < 2025)
+
+# Weather-only negative binomial model, as on the temperature page
+nb_weather = MASS::glm.nb(complaints ~ tavg, data = train_df)
+
+test_df =
+  rq1_daily |>
+  filter(model_eligible, season_year == 2025) |>
+  arrange(date)
+
+test_df =
+  test_df |>
+  mutate(
+    expected = as.numeric(predict(nb_weather, newdata = test_df, type = "response")),
+    cum_observed = cumsum(complaints),
+    cum_expected = cumsum(expected))
+
+observed_2025 = sum(test_df$complaints)
+expected_2025 = sum(test_df$expected)
+
+# ---- RQ2: neighborhoods ----
+rq2_zcta =
+  read_csv(file.path(processed_dir, "rq2_zcta.csv"), col_types = cols(zcta = col_character()))
+
+rq2_zcta_season =
+  read_csv(file.path(processed_dir, "rq2_zcta_season.csv"),
+           col_types = cols(zcta = col_character())) |>
+  mutate(income_q = factor(income_q, levels = income_levels))
+
+nyc_zcta = st_read(file.path(processed_dir, "nyc_zcta.geojson"), quiet = TRUE)
+
+rq2_full =
+  read_csv(file.path(processed_dir, "rq2_model_results.csv")) |>
+  filter(model == "Full")
+
+rr2 = function(t) rq2_full$rate_ratio[rq2_full$term == t]
+
+city_rate = 1000 * sum(rq2_zcta$complaints) / sum(rq2_zcta$renter_hh) / 6
+
+top10 =
+  rq2_zcta |>
+  arrange(desc(rate)) |>
+  mutate(
+    rank = row_number(),
+    share_complaints = cumsum(complaints) / sum(complaints),
+    share_renters = cumsum(renter_hh) / sum(renter_hh)) |>
+  filter(rank == 10)
+
+# ---- RQ3: complaint handling ----
+rq3_predicted =
+  read_csv(file.path(processed_dir, "rq3_predicted_rates.csv")) |>
+  mutate(income_q = factor(income_q, levels = income_levels))
+
+rq3_repeat_summary =
+  read_csv(file.path(processed_dir, "rq3_repeat_summary.csv")) |>
+  mutate(income_q = factor(income_q, levels = income_levels))
+
+rq3_repeat_type =
+  read_csv(file.path(processed_dir, "rq3_repeat_by_type.csv")) |>
+  mutate(income_q = factor(income_q, levels = income_levels))
+
+p3 = function(o, q) {
+  rq3_predicted |>
+    filter(outcome == o, income_q == q) |>
+    pull(predicted)
+}
+
+raw_repeat = function(q) {
+  rq3_repeat_summary |>
+    filter(income_q == q) |>
+    pull(repeat_14d)
+}
+```
+
+Neighborhoods {data-icon="fa-map"}
+=======================================================================
+
+Row {data-height=130}
+-----------------------------------------------------------------------
+
+### complaints per 1,000 renter households per season
+
+```{r}
+valueBox(round(city_rate), icon = "fa-fire", color = "primary")
+```
+
+### of complaints come from 10 ZCTAs with `r pct(top10$share_renters)` of renters
+
+```{r}
+valueBox(pct(top10$share_complaints), icon = "fa-map-marker", color = "primary")
+```
+
+### the complaint rate at 20-30% poverty, vs under 10%
+
+```{r}
+valueBox(str_c(dec(rr2("poverty_grp20-30%"), 1), " times"), icon = "fa-users", color = "primary")
+```
+
+### complaint rate per 10 points more pre-1940 housing
+
+```{r}
+valueBox(str_c("+", round(100 * (rr2("old_10") - 1)), "%"), icon = "fa-building", color = "primary")
+```
+
+Row
+-----------------------------------------------------------------------
+
+### Heat complaints per 1,000 renter households per season, by ZCTA (hover for details) {data-width=560}
+
+```{r}
+map_df =
+  nyc_zcta |>
+  left_join(rq2_zcta, by = "zcta") |>
+  mutate(
+    label = if_else(
+      is.na(rate),
+      str_c("ZCTA ", zcta, "<br>Not in the analysis"),
+      str_c(
+        "ZCTA ", zcta, " (", borough, ")",
+        "<br>", round(rate), " complaints per 1,000 renter households per season",
+        "<br>Poverty rate: ", pct(poverty_rate),
+        "<br>Units built before 1940: ",
+        if_else(is.na(pct_units_pre1940), "not available", pct(pct_units_pre1940)))))
+
+map_plot =
+  map_df |>
+  ggplot() +
+  geom_sf(aes(fill = rate, text = label), color = "white", linewidth = 0.1) +
+  scale_fill_viridis_c(
+    option = "magma", direction = -1, trans = "sqrt",
+    breaks = c(10, 50, 100, 200, 300), na.value = "grey90") +
+  theme_void() +
+  labs(fill = "Rate")
+
+ggplotly(map_plot, tooltip = "text") |>
+  style(hoveron = "fills")
+```
+
+### Complaint rate by poverty rate (top) and by share of housing built before 1940 (bottom) {data-width=440}
+
+```{r}
+scatter_df =
+  rq2_zcta |>
+  filter(!is.na(pct_units_pre1940)) |>
+  mutate(
+    label = str_c(
+      "ZCTA ", zcta, " (", borough, ")",
+      "<br>", round(rate), " complaints per 1,000 per season",
+      "<br>Poverty rate: ", pct(poverty_rate),
+      "<br>Units built before 1940: ", pct(pct_units_pre1940)))
+
+p_poverty =
+  plot_ly(
+    scatter_df, x = ~poverty_rate, y = ~rate, color = ~borough, colors = borough_colors,
+    type = "scatter", mode = "markers", text = ~label, hoverinfo = "text",
+    legendgroup = ~borough, marker = list(size = 7, opacity = 0.7)) |>
+  layout(
+    xaxis = list(title = "Poverty rate", tickformat = ".0%"),
+    yaxis = list(title = "Complaints per 1,000", type = "log"))
+
+p_old =
+  plot_ly(
+    scatter_df, x = ~pct_units_pre1940, y = ~rate, color = ~borough, colors = borough_colors,
+    type = "scatter", mode = "markers", text = ~label, hoverinfo = "text",
+    legendgroup = ~borough, showlegend = FALSE, marker = list(size = 7, opacity = 0.7)) |>
+  layout(
+    xaxis = list(title = "Units built before 1940", tickformat = ".0%"),
+    yaxis = list(title = "Complaints per 1,000", type = "log"))
+
+subplot(p_poverty, p_old, nrows = 2, titleX = TRUE, titleY = TRUE, margin = 0.1) |>
+  layout(legend = list(orientation = "h", y = -0.12))
+```
+
+Weather and seasons {data-icon="fa-thermometer-half"}
+=======================================================================
+
+Row {data-height=130}
+-----------------------------------------------------------------------
+
+### complaints recorded in 2025-26
+
+```{r}
+valueBox(num(observed_2025), icon = "fa-phone", color = "primary")
+```
+
+### expected from temperature alone
+
+```{r}
+valueBox(num(expected_2025), icon = "fa-thermometer-half", color = "primary")
+```
+
+### above the temperature-only expectation
+
+```{r}
+valueBox(
+  str_c("+", dec(100 * (observed_2025 - expected_2025) / expected_2025, 1), "%"),
+  icon = "fa-arrow-up", color = "warning")
+```
+
+### more complaints on a day 10°F colder
+
+```{r}
+valueBox(
+  str_c("+", round(100 * (exp(-10 * coef(nb_weather)[["tavg"]]) - 1)), "%"),
+  icon = "fa-snowflake", color = "primary")
+```
+
+Row
+-----------------------------------------------------------------------
+
+### Daily complaints and temperature, by heating season (each point is a day)
+
+```{r}
+rq1_daily |>
+  filter(model_eligible) |>
+  mutate(label = str_c(date, "<br>", round(tavg), "°F<br>", num(complaints), " complaints")) |>
+  plot_ly(
+    x = ~tavg, y = ~complaints, color = ~season, colors = viridisLite::viridis(6, end = 0.9),
+    type = "scatter", mode = "markers", text = ~label, hoverinfo = "text",
+    marker = list(size = 5, opacity = 0.5)) |>
+  layout(
+    xaxis = list(title = "Daily mean temperature (°F)"),
+    yaxis = list(title = "Complaints per day"),
+    legend = list(orientation = "h", y = -0.2))
+```
+
+### 2025-26: recorded complaints and complaints expected from temperature alone (cumulative)
+
+```{r}
+plot_ly(test_df, x = ~date) |>
+  add_lines(y = ~cum_observed, name = "Recorded", line = list(color = "#202b33", width = 3)) |>
+  add_lines(y = ~cum_expected, name = "Expected from temperature", line = list(color = "#b85c38", width = 3)) |>
+  layout(
+    xaxis = list(title = ""),
+    yaxis = list(title = "Cumulative complaints"),
+    hovermode = "x unified",
+    legend = list(orientation = "h", y = -0.2))
+```
+
+Complaint handling {data-icon="fa-check-square"}
+=======================================================================
+
+Row {data-height=130}
+-----------------------------------------------------------------------
+
+### closed within 3 days: lowest vs highest income group
+
+```{r}
+valueBox(
+  str_c(pct(p3("closed_3d", "Q1 (lowest)")), " vs ", pct(p3("closed_3d", "Q5 (highest)"))),
+  icon = "fa-clock", color = "primary")
+```
+
+### ended with a violation: lowest vs highest income group
+
+```{r}
+valueBox(
+  str_c(pct(p3("violation", "Q1 (lowest)")), " vs ", pct(p3("violation", "Q5 (highest)"))),
+  icon = "fa-gavel", color = "primary")
+```
+
+### followed by another complaint within 14 days
+
+```{r}
+valueBox(
+  str_c(pct(raw_repeat("Q1 (lowest)")), " vs ", pct(raw_repeat("Q5 (highest)"))),
+  icon = "fa-redo", color = "warning")
+```
+
+Row
+-----------------------------------------------------------------------
+
+### How complaints were closed, by neighborhood income group (adjusted share of complaints)
+
+```{r}
+rq3_predicted |>
+  mutate(
+    outcome_label = recode(outcome,
+      closed_3d = "Closed within 3 days",
+      duplicate = "Closed as duplicate",
+      no_access = "Closed: no access",
+      violation = "Violation issued",
+      repeat_14d = "Another complaint within 14 days"),
+    label = str_c(outcome_label, "<br>", income_q, ": ", pct(predicted, 0.1))) |>
+  arrange(outcome_label, income_q) |>
+  plot_ly(
+    x = ~income_q, y = ~predicted, color = ~outcome_label, colors = "Dark2",
+    type = "scatter", mode = "lines+markers", text = ~label, hoverinfo = "text") |>
+  layout(
+    xaxis = list(title = "Income quintile of the ZCTA"),
+    yaxis = list(title = "", tickformat = ".0%", rangemode = "tozero"),
+    legend = list(orientation = "h", y = -0.25))
+```
+
+### Another complaint from the same building within 14 days, by how the first one was closed
+
+```{r}
+rq3_repeat_type |>
+  filter(res_cat %in% c("restored", "duplicate", "no_access", "inspection_unclear",
+                        "no_violation", "violation")) |>
+  mutate(
+    closure = recode(res_cat,
+      restored = "Restored",
+      duplicate = "Duplicate",
+      no_access = "No access",
+      inspection_unclear = "Inspection, no result",
+      no_violation = "No violation",
+      violation = "Violation"),
+    label = str_c(closure, "<br>", income_q, ": ", pct(repeat_14d, 0.1),
+                  "<br>", num(n), " complaints")) |>
+  plot_ly(
+    x = ~closure, y = ~repeat_14d, color = ~income_q, colors = income_colors,
+    type = "bar", text = ~label, hoverinfo = "text", textposition = "none") |>
+  layout(
+    barmode = "group",
+    xaxis = list(title = "How the complaint was closed"),
+    yaxis = list(title = "", tickformat = ".0%"),
+    legend = list(orientation = "h", y = -0.25))
+```
