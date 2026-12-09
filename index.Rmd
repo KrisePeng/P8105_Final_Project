@@ -21,7 +21,7 @@ Complaint counts alone do not tell the full story. A spike can reflect cold weat
 ## Our questions
 
 1. **[Temperature](rq1.html):** Can the 2025–26 spike in heat and hot water complaints be explained by cold weather, or were complaints higher than temperatures alone would predict?
-2. **Inequality** *(page coming soon)*: Which neighborhoods have the most complaints per renter household, and how does this relate to poverty and building age?
+2. **[Inequality](rq2.html):** Which neighborhoods have the most complaints per renter household, and how does this relate to poverty and building age?
 3. **[Complaint handling](rq3.html):** Are complaints from lower-income neighborhoods closed more slowly, or more often without an inspection result?
 
 ## Data
