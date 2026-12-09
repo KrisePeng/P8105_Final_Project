@@ -1,0 +1,411 @@
+---
+title: "RQ2: Which Neighborhoods Have the Most Heat Complaints?"
+output: github_document
+---
+
+This file describes heat complaint rates across New York City neighborhoods. It uses the neighborhood-level dataset made by `clean_rq2.Rmd` (one row per ZCTA and heating season) and answers the first half of RQ2: which neighborhoods have the most complaints per renter household? It also takes a first look at how complaint rates relate to poverty and building age. The regression models are in `rq2_models.Rmd`.
+
+```{r setup, message = FALSE, warning = FALSE}
+library(tidyverse)
+library(sf)
+
+knitr::opts_chunk$set(
+  message = FALSE, warning = FALSE,
+  fig.width = 8, fig.height = 5, out.width = "90%")
+
+theme_set(theme_minimal() + theme(legend.position = "bottom"))
+
+processed_dir = here::here("Data processing", "data", "processed")
+
+income_levels = c("Q1 (lowest)", "Q2", "Q3", "Q4", "Q5 (highest)")
+```
+
+## Read the data
+
+```{r read}
+rq2_zcta_season =
+  read_csv(file.path(processed_dir, "rq2_zcta_season.csv"),
+           col_types = cols(zcta = col_character())) |>
+  mutate(
+    income_q = factor(income_q, levels = income_levels),
+    borough = str_to_title(borough))
+
+stopifnot(
+  nrow(rq2_zcta_season) == 1068,
+  !anyNA(rq2_zcta_season$income_q))
+```
+
+## One row per neighborhood
+
+Most of this file uses one row per ZCTA. The complaint rate is the number of complaints over all six heating seasons, divided by the number of renter households and by six, so it is the average number of complaints per 1,000 renter households per season.
+
+```{r zcta}
+rq2_zcta =
+  rq2_zcta_season |>
+  group_by(
+    zcta, borough, income_q, renter_hh, renter_share, median_income, poverty_rate,
+    median_year_built, pct_units_pre1940, pct_units_6plus) |>
+  summarize(
+    complaints = sum(complaints),
+    heat_complaints = sum(heat_complaints),
+    rate_2020 = rate_per_1000[season == "2020-21"],
+    rate_2025 = rate_per_1000[season == "2025-26"],
+    .groups = "drop") |>
+  mutate(
+    rate = 1000 * complaints / renter_hh / 6,
+    ratio_2025_2020 = rate_2025 / rate_2020) |>
+  arrange(desc(rate))
+
+stopifnot(
+  nrow(rq2_zcta) == 178,
+  sum(rq2_zcta$complaints) == sum(rq2_zcta_season$complaints))
+```
+
+## How much do complaint rates differ?
+
+```{r distribution-table}
+rq2_zcta |>
+  summarize(
+    n_zcta = n(),
+    citywide_rate = 1000 * sum(complaints) / sum(renter_hh) / 6,
+    min = min(rate),
+    q25 = quantile(rate, 0.25),
+    median = median(rate),
+    q75 = quantile(rate, 0.75),
+    max = max(rate)) |>
+  knitr::kable(digits = 1)
+```
+
+```{r distribution-plot}
+rq2_zcta |>
+  ggplot(aes(x = rate)) +
+  geom_histogram(bins = 30, fill = "#2c7fb8", color = "white") +
+  labs(
+    x = "Complaints per 1,000 renter households per season",
+    y = "Number of ZCTAs")
+```
+
+Complaints are concentrated in a small number of neighborhoods. The table shows the share of all complaints, and the share of all renter households, in the ZCTAs with the highest rates.
+
+```{r concentration}
+rq2_zcta |>
+  arrange(desc(rate)) |>
+  mutate(
+    rank = row_number(),
+    share_of_complaints = cumsum(complaints) / sum(complaints),
+    share_of_renter_hh = cumsum(renter_hh) / sum(renter_hh)) |>
+  filter(rank %in% c(10, 18, 36, 89)) |>
+  select(top_n_zcta = rank, share_of_complaints, share_of_renter_hh) |>
+  knitr::kable(digits = 3)
+```
+
+## Highest and lowest rates
+
+```{r top}
+rq2_zcta |>
+  slice_max(rate, n = 10) |>
+  select(zcta, borough, income_q, rate, complaints, renter_hh, poverty_rate, pct_units_pre1940) |>
+  knitr::kable(digits = c(0, 0, 0, 0, 0, 0, 3, 3), format.args = list(big.mark = ","))
+```
+
+```{r bottom}
+rq2_zcta |>
+  slice_min(rate, n = 10) |>
+  select(zcta, borough, income_q, rate, complaints, renter_hh, poverty_rate, pct_units_pre1940) |>
+  knitr::kable(digits = c(0, 0, 0, 1, 0, 0, 3, 3), format.args = list(big.mark = ","))
+```
+
+## Boroughs and income groups
+
+The borough rate is all complaints in the borough divided by all renter households, not the average of its ZCTAs.
+
+```{r borough-table}
+rq2_zcta |>
+  group_by(borough) |>
+  summarize(
+    n_zcta = n(),
+    complaints = sum(complaints),
+    renter_hh = sum(renter_hh),
+    median_zcta_rate = median(rate)) |>
+  mutate(
+    rate = 1000 * complaints / renter_hh / 6,
+    share_of_complaints = complaints / sum(complaints),
+    share_of_renter_hh = renter_hh / sum(renter_hh)) |>
+  arrange(desc(rate)) |>
+  knitr::kable(digits = c(0, 0, 0, 0, 1, 1, 3, 3), format.args = list(big.mark = ","))
+```
+
+```{r borough-plot}
+rq2_zcta |>
+  mutate(borough = fct_reorder(borough, rate, .fun = median, .desc = TRUE)) |>
+  ggplot(aes(x = borough, y = rate)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.15, alpha = 0.5, color = "#2c7fb8") +
+  labs(
+    x = NULL,
+    y = "Complaints per 1,000 renter households per season")
+```
+
+The same income groups as RQ3:
+
+```{r income-plot}
+rq2_zcta |>
+  ggplot(aes(x = income_q, y = rate)) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.15, alpha = 0.5, color = "#2c7fb8") +
+  labs(
+    x = "Income quintile of the ZCTA",
+    y = "Complaints per 1,000 renter households per season")
+```
+
+## Map
+
+ZCTA boundaries are the Census Bureau's 2020 cartographic boundary file, downloaded with the `tigris` package. The national file is large, so the New York City ZCTAs are saved as a small GeoJSON file in `data/processed/` and committed; if that file exists, it is read from disk and nothing is downloaded.
+
+```{r boundaries}
+zcta_path = file.path(processed_dir, "nyc_zcta.geojson")
+
+if (file.exists(zcta_path)) {
+
+  nyc_zcta = st_read(zcta_path, quiet = TRUE)
+
+} else {
+
+  nyc_prefixes = c("100", "101", "102", "103", "104", "111", "112", "113", "114", "116",
+                   "11004", "11005")
+
+  nyc_zcta =
+    tigris::zctas(cb = TRUE, year = 2020, starts_with = nyc_prefixes, progress_bar = FALSE) |>
+    rename(zcta = matches("^ZCTA5CE")) |>
+    select(zcta)
+
+  st_write(nyc_zcta, zcta_path, quiet = TRUE)
+}
+
+# Every analysis ZCTA should have a boundary
+c(boundaries = nrow(nyc_zcta),
+  analysis_zcta = nrow(rq2_zcta),
+  matched = sum(rq2_zcta$zcta %in% nyc_zcta$zcta))
+
+stopifnot(all(rq2_zcta$zcta %in% nyc_zcta$zcta))
+
+map_df =
+  nyc_zcta |>
+  left_join(rq2_zcta, by = "zcta")
+```
+
+Grey areas are ZCTAs that are not in the analysis (fewer than 100 renter households or no income data), such as parks and airports. The color scale is a square-root scale, so that differences among low-rate neighborhoods stay visible.
+
+```{r map-rate, fig.height = 7}
+map_df |>
+  ggplot() +
+  geom_sf(aes(fill = rate), color = "white", linewidth = 0.1) +
+  scale_fill_viridis_c(
+    option = "magma", direction = -1, trans = "sqrt",
+    breaks = c(10, 50, 100, 200, 300), na.value = "grey90") +
+  theme_void() +
+  theme(legend.position = "bottom", legend.key.width = unit(1.5, "cm")) +
+  labs(fill = "Complaints per 1,000\nrenter households per season")
+```
+
+For comparison, the poverty rate and the share of residential units in buildings built before 1940:
+
+```{r map-poverty, fig.height = 7}
+map_df |>
+  ggplot() +
+  geom_sf(aes(fill = poverty_rate), color = "white", linewidth = 0.1) +
+  scale_fill_viridis_c(
+    option = "magma", direction = -1, labels = scales::percent, na.value = "grey90") +
+  theme_void() +
+  theme(legend.position = "bottom", legend.key.width = unit(1.5, "cm")) +
+  labs(fill = "Poverty rate")
+```
+
+```{r map-age, fig.height = 7}
+map_df |>
+  ggplot() +
+  geom_sf(aes(fill = pct_units_pre1940), color = "white", linewidth = 0.1) +
+  scale_fill_viridis_c(
+    option = "magma", direction = -1, labels = scales::percent, na.value = "grey90") +
+  theme_void() +
+  theme(legend.position = "bottom", legend.key.width = unit(1.5, "cm")) +
+  labs(fill = "Residential units in\nbuildings built before 1940")
+```
+
+## Poverty and building age
+
+Spearman correlations between the complaint rate and neighborhood characteristics (one observation per ZCTA):
+
+```{r correlations}
+rq2_zcta |>
+  select(rate, poverty_rate, median_income, renter_share,
+         pct_units_pre1940, median_year_built, pct_units_6plus) |>
+  pivot_longer(-rate, names_to = "variable", values_to = "value") |>
+  group_by(variable) |>
+  summarize(
+    n = sum(!is.na(value)),
+    spearman = cor(rate, value, method = "spearman", use = "complete.obs")) |>
+  arrange(desc(abs(spearman))) |>
+  knitr::kable(digits = 3)
+```
+
+In the two plots below the vertical axis is on a log scale, each point is a ZCTA, and larger points have more renter households.
+
+```{r poverty-plot}
+rq2_zcta |>
+  ggplot(aes(x = poverty_rate, y = rate)) +
+  geom_point(aes(color = borough, size = renter_hh), alpha = 0.6) +
+  geom_smooth(method = "lm", se = FALSE, color = "grey30", linewidth = 0.7) +
+  scale_x_continuous(labels = scales::percent) +
+  scale_y_log10() +
+  scale_size_area(max_size = 5, guide = "none") +
+  scale_color_viridis_d(end = 0.9) +
+  labs(
+    x = "Poverty rate",
+    y = "Complaints per 1,000 renter households per season",
+    color = NULL)
+```
+
+```{r age-plot}
+rq2_zcta |>
+  filter(!is.na(pct_units_pre1940)) |>
+  ggplot(aes(x = pct_units_pre1940, y = rate)) +
+  geom_point(aes(color = borough, size = renter_hh), alpha = 0.6) +
+  geom_smooth(method = "lm", se = FALSE, color = "grey30", linewidth = 0.7) +
+  scale_x_continuous(labels = scales::percent) +
+  scale_y_log10() +
+  scale_size_area(max_size = 5, guide = "none") +
+  scale_color_viridis_d(end = 0.9) +
+  labs(
+    x = "Residential units in buildings built before 1940",
+    y = "Complaints per 1,000 renter households per season",
+    color = NULL)
+```
+
+Poverty and building age together. Poverty groups are the same as in RQ3; each cell is all complaints divided by all renter households in those ZCTAs.
+
+```{r poverty-age-table}
+poverty_age =
+  rq2_zcta |>
+  filter(!is.na(pct_units_pre1940)) |>
+  mutate(
+    poverty_grp = cut(poverty_rate, c(-Inf, 0.10, 0.20, 0.30, Inf),
+                      labels = c("<10%", "10-20%", "20-30%", "30%+")),
+    old_grp = cut(pct_units_pre1940, c(-Inf, 1 / 3, 2 / 3, Inf),
+                  labels = c("Under 1/3 pre-1940", "1/3 to 2/3", "Over 2/3 pre-1940"))) |>
+  group_by(poverty_grp, old_grp) |>
+  summarize(
+    n_zcta = n(),
+    rate = 1000 * sum(complaints) / sum(renter_hh) / 6,
+    .groups = "drop")
+
+poverty_age |>
+  select(-n_zcta) |>
+  pivot_wider(names_from = old_grp, values_from = rate) |>
+  knitr::kable(digits = 0)
+
+# Number of ZCTAs in each cell
+poverty_age |>
+  select(-rate) |>
+  pivot_wider(names_from = old_grp, values_from = n_zcta, values_fill = 0) |>
+  knitr::kable()
+```
+
+How strongly are the neighborhood characteristics related to each other? This matters for the regression models.
+
+```{r predictor-correlations}
+rq2_zcta |>
+  select(poverty_rate, pct_units_pre1940, pct_units_6plus, renter_share) |>
+  cor(method = "spearman", use = "complete.obs") |>
+  knitr::kable(digits = 2)
+```
+
+## Changes across heating seasons
+
+```{r season-borough}
+rq2_zcta_season |>
+  group_by(season, borough) |>
+  summarize(rate = 1000 * sum(complaints) / sum(renter_hh), .groups = "drop") |>
+  ggplot(aes(x = season, y = rate, color = borough, group = borough)) +
+  geom_line() +
+  geom_point() +
+  scale_color_viridis_d(end = 0.9) +
+  labs(x = NULL, y = "Complaints per 1,000 renter households", color = NULL)
+```
+
+```{r season-income}
+rq2_zcta_season |>
+  group_by(season, income_q) |>
+  summarize(rate = 1000 * sum(complaints) / sum(renter_hh), .groups = "drop") |>
+  ggplot(aes(x = season, y = rate, color = income_q, group = income_q)) +
+  geom_line() +
+  geom_point() +
+  scale_color_viridis_d(end = 0.9) +
+  labs(x = NULL, y = "Complaints per 1,000 renter households", color = "Income quintile")
+```
+
+Do the same neighborhoods have high rates every season? Spearman correlations between seasons:
+
+```{r stability}
+rq2_zcta_season |>
+  select(zcta, season, rate_per_1000) |>
+  pivot_wider(names_from = season, values_from = rate_per_1000) |>
+  select(-zcta) |>
+  cor(method = "spearman") |>
+  knitr::kable(digits = 2)
+```
+
+Each point is a ZCTA; points above the dashed line had a higher rate in 2025-26 than in 2020-21.
+
+```{r first-last}
+rq2_zcta |>
+  ggplot(aes(x = rate_2020, y = rate_2025)) +
+  geom_abline(linetype = "dashed", color = "grey50") +
+  geom_point(aes(color = borough), alpha = 0.6) +
+  scale_x_log10() +
+  scale_y_log10() +
+  scale_color_viridis_d(end = 0.9) +
+  labs(
+    x = "Complaints per 1,000 renter households, 2020-21",
+    y = "Complaints per 1,000 renter households, 2025-26",
+    color = NULL)
+
+rq2_zcta |>
+  summarize(
+    n_zcta = n(),
+    n_higher_in_2025 = sum(rate_2025 > rate_2020),
+    median_ratio = median(ratio_2025_2020)) |>
+  knitr::kable(digits = 2)
+```
+
+Where did the increase from 2020-21 to 2025-26 come from?
+
+```{r increase}
+rq2_zcta_season |>
+  filter(season %in% c("2020-21", "2025-26")) |>
+  group_by(income_q, season) |>
+  summarize(complaints = sum(complaints), .groups = "drop") |>
+  pivot_wider(names_from = season, values_from = complaints) |>
+  mutate(
+    increase = `2025-26` - `2020-21`,
+    pct_increase = increase / `2020-21`,
+    share_of_increase = increase / sum(increase)) |>
+  knitr::kable(digits = 3, format.args = list(big.mark = ","))
+```
+
+## Save
+
+One row per ZCTA, used by the regression models and the website.
+
+```{r save}
+write_csv(rq2_zcta, file.path(processed_dir, "rq2_zcta.csv"))
+
+nrow(rq2_zcta)
+```
+
+## Notes for the models
+
+- Complaint rates are strongly right-skewed, so the models use counts with the number of renter households as an offset, not the raw rate.
+- Poverty and the share of old buildings are both related to the complaint rate; the models estimate each while holding the other constant.
+- 311 complaints measure reporting, not verified heat outages. A building with many tenants can produce many complaints about one outage.
+- ZCTA `10162` has no residential buildings under its own ZIP code in PLUTO, so it has no building variables and is left out of the models.
