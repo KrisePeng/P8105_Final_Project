@@ -7,7 +7,7 @@ This file prepares the neighborhood-level data for RQ2: which neighborhoods have
 
 It uses the outputs of `clean_rq3.Rmd`, `acs_from_csv.Rmd`, and `download_pluto.Rmd`, so those three files must be run first.
 
-```{r setup, message = FALSE}
+```{r setup, message = FALSE, warning = FALSE}
 library(tidyverse)
 
 knitr::opts_chunk$set(message = FALSE, warning = FALSE)
@@ -115,7 +115,7 @@ residential |>
     n_units = sum(unitsres),
     pct_lots_missing_year = mean(is.na(yearbuilt)),
     pct_units_missing_year = sum(unitsres[is.na(yearbuilt)]) / sum(unitsres)) |>
-  knitr::kable(digits = 4, format.args = list(big.mark = ","))
+    knitr::kable(digits = 4, format.args = list(big.mark = ",", scientific = FALSE))
 
 building_stock =
   residential |>

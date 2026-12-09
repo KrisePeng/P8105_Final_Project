@@ -13,11 +13,7 @@ It uses the outputs of `clean_rq3.Rmd`, `acs_from_csv.Rmd`, and
 
 ``` r
 library(tidyverse)
-```
 
-    ## Warning: package 'tidyverse' was built under R version 4.6.2
-
-``` r
 knitr::opts_chunk$set(message = FALSE, warning = FALSE)
 
 processed_dir = here::here("Data processing", "data", "processed")
@@ -152,12 +148,12 @@ residential |>
     n_units = sum(unitsres),
     pct_lots_missing_year = mean(is.na(yearbuilt)),
     pct_units_missing_year = sum(unitsres[is.na(yearbuilt)]) / sum(unitsres)) |>
-  knitr::kable(digits = 4, format.args = list(big.mark = ","))
+    knitr::kable(digits = 4, format.args = list(big.mark = ",", scientific = FALSE))
 ```
 
 |  n_lots |   n_units | pct_lots_missing_year | pct_units_missing_year |
 |--------:|----------:|----------------------:|-----------------------:|
-| 767,442 | 3,738,258 |                 6e-04 |                 0.0052 |
+| 767,442 | 3,738,258 |                0.0006 |                 0.0052 |
 
 ``` r
 building_stock =
