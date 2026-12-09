@@ -12,6 +12,8 @@ navbar:
       href: rq2.html
     - text: "Complaint Handling"
       href: rq3.html
+    - text: "Report"
+      href: report.html
     - text: "About"
       href: about.html
   right:

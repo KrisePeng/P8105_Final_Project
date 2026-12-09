@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+
+
+<title>Project Report</title>
+
+<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/flatly.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
+<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
+
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">Cold Apartments</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="rq1.html">Temperature &amp; Complaints</a>
+</li>
+<li>
+  <a href="rq2.html">Neighborhood Inequality</a>
+</li>
+<li>
+  <a href="rq3.html">Complaint Handling</a>
+</li>
+<li>
+  <a href="report.html">Report</a>
+</li>
+<li>
+  <a href="about.html">About</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li>
+  <a href="https://github.com/KrisePeng/P8105_Final_Project">
+    <span class="fa fa-github fa-lg"></span>
+     
+  </a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
+
+
+<h1 class="title toc-ignore">Project Report</h1>
+
+</div>
+
+
+<style type="text/css">
+h2 { color: #1f3a5f; margin-top: 1.8em; padding-bottom: 6px; border-bottom: 1px solid #e3e8ef; }
+h3 { color: #2d4a6b; margin-top: 1.4em; }
+.question { background: #f5f7fa; border-left: 4px solid #1f3a5f; padding: 14px 18px; margin: 18px 0; font-size: 1.05em; }
+.question p { margin: 0 0 6px 0; }
+.note { color: #5f6b7a; font-size: .88em; margin: 2px 0 16px; }
+.note p { margin: 0; }
+.limitations { background: #fafbfc; border: 1px solid #e3e8ef; border-radius: 4px; padding: 12px 20px; }
+.table { font-size: .92em; }
+</style>
+<p>This page summarizes the whole project. Each of the three questions
+has its own page with the full analysis: <a
+href="rq1.html">Temperature</a>, <a href="rq2.html">Inequality</a>, and
+<a href="rq3.html">Complaint handling</a>.</p>
+<div id="motivation" class="section level2">
+<h2>Motivation</h2>
+<p>New York City law requires landlords to keep apartments at 68°F or
+more during the day (when it is below 55°F outside) and 62°F at night
+from October 1 through May 31. Tenants without heat or hot water can
+report it to 311, and the complaint is sent to the Department of Housing
+Preservation and Development (HPD).</p>
+<p>Heat complaints have been rising. The number recorded in our data
+grew from 178,418 in the 2020-21 heating season to 341,824 in 2025-26,
+the highest of the six seasons. One of us has also waited through a
+delayed heating repair, which is how the topic came up.</p>
+<pre class="r"><code>season_totals |&gt;
+  ggplot(aes(x = season, y = complaints, fill = season == &quot;2025-26&quot;)) +
+  geom_col(width = 0.8) +
+  geom_text(aes(label = num(complaints)), vjust = -0.4, size = 3.5) +
+  scale_fill_manual(values = c(&quot;FALSE&quot; = &quot;#4682B4&quot;, &quot;TRUE&quot; = &quot;#b85c38&quot;), guide = &quot;none&quot;) +
+  scale_y_continuous(labels = scales::comma, expand = expansion(mult = c(0, 0.12))) +
+  labs(
+    title = &quot;Heat and hot water complaints by heating season&quot;,
+    x = NULL,
+    y = &quot;Complaints&quot;)</code></pre>
+<p><img src="report_files/figure-html/season-totals-1.png" alt="" width="100%" style="display: block; margin: auto;" /></p>
+<p>A count of complaints does not explain itself. More complaints can
+mean a colder winter, worse buildings, more willingness to call, or a
+change in how complaints are handled. We wanted to separate these as far
+as public data allow.</p>
+</div>
+<div id="related-work" class="section level2">
+<h2>Related work</h2>
+<p>A cold apartment is a form of energy insecurity. <a
+href="https://doi.org/10.1377/hlthaff.2023.01052">Siegel et
+al. (2024)</a> found that energy insecurity in New York City is
+associated with respiratory, mental health, and cardiovascular
+conditions, which is why we treat heat complaints as a public health
+topic and not only a housing one. HPD publishes <a
+href="https://www.nyc.gov/site/hpd/services-and-information/heat-and-hot-water-information.page">seasonal
+totals of heat complaints</a>, which report how many complaints there
+were but not where they came from or how they ended. Our project uses
+the complaint-level records behind those totals.</p>
+</div>
+<div id="questions" class="section level2">
+<h2>Questions</h2>
+<div class="question">
+<p><strong>1. Temperature.</strong> Can the 2025-26 spike in complaints
+be explained by cold weather, or were complaints higher than
+temperatures alone would predict?</p>
+<p><strong>2. Inequality.</strong> Which neighborhoods have the most
+complaints per renter household, and how does this relate to poverty and
+building age?</p>
+<p><strong>3. Complaint handling.</strong> Are complaints from
+lower-income neighborhoods closed more slowly, or more often without an
+inspection result?</p>
+</div>
+<p>These are the questions in our proposal, and they stayed the same.
+What changed was how we answered them:</p>
+<ul>
+<li><strong>Whether a complaint was “resolved.”</strong> We first
+planned to compare closure times and closure reasons only. Looking at
+the data showed that a complaint can be closed quickly without anything
+being fixed, so we added a measure of whether another complaint came
+from the same building soon afterward.</li>
+<li><strong>Poverty as groups, not a line.</strong> We expected
+complaint rates to rise steadily with poverty. They rise and then level
+off, so the poverty rate enters our models as four groups.</li>
+<li><strong>Violations.</strong> The proposal listed HPD’s violations
+dataset. We did not use it; whether a complaint ended with a violation
+is taken from the closing message of the 311 record.</li>
+</ul>
+</div>
+<div id="data" class="section level2">
+<h2>Data</h2>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>What it provides</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a
+href="https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2020-to-Present/erm2-nwe9/about_data">311
+Service Requests</a></td>
+<td>Every HEAT/HOT WATER complaint created in six heating seasons,
+October 2020 to May 2026: 1,484,133 records, with dates, ZIP code,
+building ID, and HPD’s closing message</td>
+</tr>
+<tr class="even">
+<td><a
+href="https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily">NOAA
+daily weather</a></td>
+<td>Daily minimum and maximum temperature at Central Park</td>
+</tr>
+<tr class="odd">
+<td><a href="https://data.census.gov">American Community Survey
+2020-2024</a></td>
+<td>Renter households, median household income, and poverty rate for
+each ZIP Code Tabulation Area (ZCTA)</td>
+</tr>
+<tr class="even">
+<td><a href="https://data.cityofnewyork.us/d/64uk-42ks">PLUTO</a></td>
+<td>Residential units and year built for every tax lot in the city</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Getting the data.</strong> The 311 and PLUTO records were
+downloaded from the NYC Open Data API in pages, with the number of rows
+checked against the API’s own count. The ACS tables were downloaded from
+data.census.gov.</p>
+<p><strong>Cleaning.</strong> The complaint type appears with two
+spellings and was matched regardless of case. Three records outside the
+heat law were removed, leaving 1,484,130 complaints. For each complaint
+we computed the time from creation to closure and flagged open
+complaints and impossible closure times. HPD’s free-text closing message
+takes 31 distinct values, which we grouped into ten closure types such
+as “restored,” “duplicate,” “no access,” and “violation.”</p>
+<p><strong>Combining.</strong> Complaints were linked to neighborhoods
+by ZIP code and to buildings by the borough-block-lot ID. The same 178
+ZCTAs are used throughout: those with at least 100 renter households and
+a median income estimate. They contain 99.98% of complaints. Every join
+was checked to leave the number of complaints unchanged.</p>
+<p><strong>Three analysis datasets.</strong> For temperature, one row
+per day (1,459 days). For inequality, one row per ZCTA and season. For
+complaint handling, one row per complaint.</p>
+<p>Four days in April 2024 have no complaints recorded at all; they and
+the following day are left out of the daily temperature models.</p>
+</div>
+<div id="what-we-found" class="section level2">
+<h2>What we found</h2>
+<div id="temperature" class="section level3">
+<h3>Temperature</h3>
+<p>On the daily scale, temperature and complaints move together closely:
+in the weather-only model, a day 10°F colder is expected to have about
+78% more complaints. We fit negative binomial models to the first five
+seasons and used them to predict 2025-26 from its temperatures.</p>
+<p>The weather-only model predicted 298,374 complaints for 2025-26;
+341,824 were recorded, 14.6% more. Colder weather reproduced about two
+thirds (65.5%) of the increase over the previous season. The rest of the
+gap was not spread through the winter: 92% of it arose in October and
+November, and in December through February recorded complaints were
+within 2% of the prediction.</p>
+<p>Two results limit how far this can be pushed. A model that also
+extrapolates the upward trend of earlier seasons overpredicts 2025-26,
+and when only complaints about a lack of heat are counted (leaving out
+hot-water-only complaints) the gap reverses. <a href="rq1.html">Full
+analysis</a>.</p>
+</div>
+<div id="inequality" class="section level3">
+<h3>Inequality</h3>
+<pre class="r"><code>nyc_zcta |&gt;
+  left_join(rq2_zcta, by = &quot;zcta&quot;) |&gt;
+  ggplot() +
+  geom_sf(aes(fill = rate), color = &quot;white&quot;, linewidth = 0.1) +
+  scale_fill_viridis_c(
+    option = &quot;magma&quot;, direction = -1, trans = &quot;sqrt&quot;,
+    breaks = c(10, 50, 100, 200, 300), na.value = &quot;grey90&quot;) +
+  theme_void(base_size = 13) +
+  theme(legend.position = &quot;bottom&quot;, legend.key.width = unit(1.5, &quot;cm&quot;)) +
+  labs(
+    title = &quot;Heat complaints per 1,000 renter households per season&quot;,
+    fill = NULL)</code></pre>
+<p><img src="report_files/figure-html/map-1.png" alt="" width="100%" style="display: block; margin: auto;" /></p>
+<div class="note">
+<p>Average over six heating seasons, by ZCTA. Grey areas are not in the
+analysis. An interactive version is on the <a href="rq2.html">inequality
+page</a>.</p>
+</div>
+<p>Complaint rates range from 0.7 to 371 per 1,000 renter households per
+season. The ten ZCTAs with the highest rates, all in the Bronx and Upper
+Manhattan, have 9% of the city’s renter households and 21% of its
+complaints, and the ranking of neighborhoods is nearly the same every
+season.</p>
+<p>In negative binomial models with one observation per ZCTA, two
+characteristics go with high rates. Compared with ZCTAs where under 10%
+of people are in poverty, the rate is 1.54 times as high at 10-20%
+poverty and 1.90 times as high at 20-30%; above 30% it does not rise
+further once borough is accounted for. Separately, each 10 percentage
+points more housing units built before 1940 goes with a 17% higher rate,
+and this estimate hardly moves across models. <a href="rq2.html">Full
+analysis</a>.</p>
+</div>
+<div id="complaint-handling" class="section level3">
+<h3>Complaint handling</h3>
+<pre class="r"><code>rq3_predicted |&gt;
+  filter(outcome %in% c(&quot;closed_3d&quot;, &quot;repeat_14d&quot;)) |&gt;
+  mutate(
+    outcome = recode(outcome,
+      closed_3d = &quot;Closed within 3 days&quot;,
+      repeat_14d = &quot;Another complaint from the building within 14 days&quot;)) |&gt;
+  ggplot(aes(x = income_q, y = predicted, fill = income_q)) +
+  geom_col(width = 0.75) +
+  geom_text(aes(label = pct(predicted)), vjust = -0.4, size = 3.5) +
+  facet_wrap(~ fct_rev(outcome)) +
+  scale_fill_viridis_d(end = 0.9, guide = &quot;none&quot;) +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
+  labs(
+    title = &quot;Adjusted share of complaints, by neighborhood income group&quot;,
+    x = &quot;Income quintile of the ZCTA&quot;,
+    y = NULL)</code></pre>
+<p><img src="report_files/figure-html/handling-1.png" alt="" width="100%" style="display: block; margin: auto;" /></p>
+<div class="note">
+<p>Predicted shares from logistic models that adjust for season, month,
+complaint scope, problem type, borough, filing channel, and building
+size.</p>
+</div>
+<p>Complaints from the lowest-income neighborhoods are not processed
+worse. They close slightly faster (a median of 1.7 days against 2.0 in
+the highest-income group), and most of that difference disappears once
+building size is taken into account: large buildings generate many
+complaints that are closed together. For otherwise similar complaints,
+the share closed within three days is 78% in the lowest income group and
+77% in the highest. Violations are rare everywhere, at 4% to 5% of
+complaints.</p>
+<p>What differs is what happens afterward. For otherwise similar
+complaints, another heat complaint came from the same building within 14
+days for 66% of complaints in the lowest income group and 59% in the
+highest. <a href="rq3.html">Full analysis</a>.</p>
+</div>
+</div>
+<div id="discussion" class="section level2">
+<h2>Discussion</h2>
+<p>The three questions fit together.</p>
+<p><strong>The 2025-26 spike was a citywide event.</strong> Cold weather
+accounts for much of it but not all, and the part that weather does not
+explain came at the start of the heating season. It was not concentrated
+in poor neighborhoods: rates rose in 166 of 178 ZCTAs and in every
+income group, and the gap between poorer and richer neighborhoods did
+not widen. Nor did the handling gap grow: for otherwise similar
+complaints, closure times in the lowest and highest income groups stayed
+within about 5% of each other in every season, including the record
+one.</p>
+<p><strong>The lasting inequality is in how often the heat fails, not in
+how complaints are processed.</strong> The lowest-income fifth of
+neighborhoods files 46% of all complaints, about 3.3 times as many per
+renter household as the highest-income fifth. Once filed, those
+complaints are closed as quickly as anywhere else. But they come back:
+the same buildings complain again within two weeks more often in poorer
+neighborhoods.</p>
+<p><strong>Buildings matter in every part of the project.</strong>
+Building size explains most of the raw differences in how complaints are
+closed, and building age is the most stable predictor of where
+complaints come from. A measure of how fast complaints are closed looks
+fine in the very neighborhoods where complaints are most frequent.
+Tracking whether problems return, and in which buildings, would describe
+the problem better.</p>
+</div>
+<div id="limitations" class="section level2">
+<h2>Limitations</h2>
+<div class="limitations">
+<ul>
+<li><strong>Complaints are not outages.</strong> A 311 record shows that
+someone reported a problem. It depends on whether the heat failed and on
+whether a tenant called, and one outage can produce many
+complaints.</li>
+<li><strong>Closed is not fixed.</strong> HPD’s closing message
+describes its process, not whether the apartment got warm.</li>
+<li><strong>Neighborhoods, not people.</strong> Income, poverty, and
+building characteristics are measured for ZCTAs or buildings, not for
+the household that complained.</li>
+<li><strong>One weather station.</strong> Central Park stands in for the
+whole city.</li>
+<li><strong>Associations only.</strong> None of the models identifies a
+cause, and standard errors are too small where observations are not
+independent (days in a row, complaints from one building, neighboring
+ZCTAs).</li>
+<li><strong>Fixed characteristics.</strong> ACS estimates cover
+2020-2024 and PLUTO is a single version, while complaints span six
+seasons.</li>
+</ul>
+</div>
+<p>Each question’s page lists the limitations specific to its
+analysis.</p>
+</div>
+<div id="reproducibility" class="section level2">
+<h2>Reproducibility</h2>
+<p>All code is in the <a
+href="https://github.com/KrisePeng/P8105_Final_Project">project
+repository</a>; its README gives the order in which the files are run.
+Numbers on this page for temperature and complaint handling are taken
+from those pages as of December 9, 2026; the figures and the inequality
+results are computed from the result files in the repository.</p>
+</div>
+
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

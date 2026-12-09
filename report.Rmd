@@ -1,0 +1,230 @@
+---
+title: "Project Report"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: hide
+---
+```{css, echo=FALSE}
+h2 { color: #1f3a5f; margin-top: 1.8em; padding-bottom: 6px; border-bottom: 1px solid #e3e8ef; }
+h3 { color: #2d4a6b; margin-top: 1.4em; }
+.question { background: #f5f7fa; border-left: 4px solid #1f3a5f; padding: 14px 18px; margin: 18px 0; font-size: 1.05em; }
+.question p { margin: 0 0 6px 0; }
+.note { color: #5f6b7a; font-size: .88em; margin: 2px 0 16px; }
+.note p { margin: 0; }
+.limitations { background: #fafbfc; border: 1px solid #e3e8ef; border-radius: 4px; padding: 12px 20px; }
+.table { font-size: .92em; }
+```
+
+```{r setup, include = FALSE}
+library(tidyverse)
+library(sf)
+
+knitr::opts_chunk$set(
+  echo = TRUE, message = FALSE, warning = FALSE,
+  fig.width = 9, fig.height = 4.8, out.width = "100%", fig.align = "center")
+
+theme_set(
+  theme_minimal(base_size = 13) +
+    theme(legend.position = "bottom", panel.grid.minor = element_blank()))
+
+processed_dir = here::here("Data processing", "data", "processed")
+
+income_levels = c("Q1 (lowest)", "Q2", "Q3", "Q4", "Q5 (highest)")
+
+# Small result files saved by the analysis scripts
+rq1_daily = read_csv(file.path(processed_dir, "rq1_daily.csv"))
+
+rq2_zcta =
+  read_csv(file.path(processed_dir, "rq2_zcta.csv"), col_types = cols(zcta = col_character()))
+
+nyc_zcta = st_read(file.path(processed_dir, "nyc_zcta.geojson"), quiet = TRUE)
+
+rq2_full =
+  read_csv(file.path(processed_dir, "rq2_model_results.csv")) |>
+  filter(model == "Full")
+
+rq3_predicted =
+  read_csv(file.path(processed_dir, "rq3_predicted_rates.csv")) |>
+  mutate(income_q = factor(income_q, levels = income_levels))
+
+num = function(x) scales::comma(round(x))
+pct = function(x, accuracy = 1) scales::percent(x, accuracy = accuracy)
+dec = function(x, digits = 2) format(round(x, digits), nsmall = digits)
+
+season_totals =
+  rq1_daily |>
+  group_by(season) |>
+  summarize(complaints = sum(complaints, na.rm = TRUE))
+
+rr2 = function(t) rq2_full$rate_ratio[rq2_full$term == t]
+
+top10 =
+  rq2_zcta |>
+  arrange(desc(rate)) |>
+  mutate(
+    rank = row_number(),
+    share_complaints = cumsum(complaints) / sum(complaints),
+    share_renters = cumsum(renter_hh) / sum(renter_hh)) |>
+  filter(rank == 10)
+
+p3 = function(o, q) {
+  rq3_predicted |>
+    filter(outcome == o, income_q == q) |>
+    pull(predicted)
+}
+```
+
+This page summarizes the whole project. Each of the three questions has its own page with the full analysis: [Temperature](rq1.html), [Inequality](rq2.html), and [Complaint handling](rq3.html).
+
+## Motivation
+
+New York City law requires landlords to keep apartments at 68°F or more during the day (when it is below 55°F outside) and 62°F at night from October 1 through May 31. Tenants without heat or hot water can report it to 311, and the complaint is sent to the Department of Housing Preservation and Development (HPD).
+
+Heat complaints have been rising. The number recorded in our data grew from `r num(first(season_totals$complaints))` in the 2020-21 heating season to `r num(last(season_totals$complaints))` in 2025-26, the highest of the six seasons. One of us has also waited through a delayed heating repair, which is how the topic came up.
+
+```{r season-totals, fig.height = 4}
+season_totals |>
+  ggplot(aes(x = season, y = complaints, fill = season == "2025-26")) +
+  geom_col(width = 0.8) +
+  geom_text(aes(label = num(complaints)), vjust = -0.4, size = 3.5) +
+  scale_fill_manual(values = c("FALSE" = "#4682B4", "TRUE" = "#b85c38"), guide = "none") +
+  scale_y_continuous(labels = scales::comma, expand = expansion(mult = c(0, 0.12))) +
+  labs(
+    title = "Heat and hot water complaints by heating season",
+    x = NULL,
+    y = "Complaints")
+```
+
+A count of complaints does not explain itself. More complaints can mean a colder winter, worse buildings, more willingness to call, or a change in how complaints are handled. We wanted to separate these as far as public data allow.
+
+## Related work
+
+A cold apartment is a form of energy insecurity. [Siegel et al. (2024)](https://doi.org/10.1377/hlthaff.2023.01052) found that energy insecurity in New York City is associated with respiratory, mental health, and cardiovascular conditions, which is why we treat heat complaints as a public health topic and not only a housing one. HPD publishes [seasonal totals of heat complaints](https://www.nyc.gov/site/hpd/services-and-information/heat-and-hot-water-information.page), which report how many complaints there were but not where they came from or how they ended. Our project uses the complaint-level records behind those totals.
+
+## Questions
+
+::: {.question}
+**1. Temperature.** Can the 2025-26 spike in complaints be explained by cold weather, or were complaints higher than temperatures alone would predict?
+
+**2. Inequality.** Which neighborhoods have the most complaints per renter household, and how does this relate to poverty and building age?
+
+**3. Complaint handling.** Are complaints from lower-income neighborhoods closed more slowly, or more often without an inspection result?
+:::
+
+These are the questions in our proposal, and they stayed the same. What changed was how we answered them:
+
+- **Whether a complaint was "resolved."** We first planned to compare closure times and closure reasons only. Looking at the data showed that a complaint can be closed quickly without anything being fixed, so we added a measure of whether another complaint came from the same building soon afterward.
+- **Poverty as groups, not a line.** We expected complaint rates to rise steadily with poverty. They rise and then level off, so the poverty rate enters our models as four groups.
+- **Violations.** The proposal listed HPD's violations dataset. We did not use it; whether a complaint ended with a violation is taken from the closing message of the 311 record.
+
+## Data
+
+| Source | What it provides |
+|---|---|
+| [311 Service Requests](https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2020-to-Present/erm2-nwe9/about_data) | Every HEAT/HOT WATER complaint created in six heating seasons, October 2020 to May 2026: 1,484,133 records, with dates, ZIP code, building ID, and HPD's closing message |
+| [NOAA daily weather](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily) | Daily minimum and maximum temperature at Central Park |
+| [American Community Survey 2020-2024](https://data.census.gov) | Renter households, median household income, and poverty rate for each ZIP Code Tabulation Area (ZCTA) |
+| [PLUTO](https://data.cityofnewyork.us/d/64uk-42ks) | Residential units and year built for every tax lot in the city |
+
+**Getting the data.** The 311 and PLUTO records were downloaded from the NYC Open Data API in pages, with the number of rows checked against the API's own count. The ACS tables were downloaded from data.census.gov.
+
+**Cleaning.** The complaint type appears with two spellings and was matched regardless of case. Three records outside the heat law were removed, leaving 1,484,130 complaints. For each complaint we computed the time from creation to closure and flagged open complaints and impossible closure times. HPD's free-text closing message takes 31 distinct values, which we grouped into ten closure types such as "restored," "duplicate," "no access," and "violation."
+
+**Combining.** Complaints were linked to neighborhoods by ZIP code and to buildings by the borough-block-lot ID. The same 178 ZCTAs are used throughout: those with at least 100 renter households and a median income estimate. They contain 99.98% of complaints. Every join was checked to leave the number of complaints unchanged.
+
+**Three analysis datasets.** For temperature, one row per day (1,459 days). For inequality, one row per ZCTA and season. For complaint handling, one row per complaint.
+
+Four days in April 2024 have no complaints recorded at all; they and the following day are left out of the daily temperature models.
+
+## What we found
+
+### Temperature
+
+On the daily scale, temperature and complaints move together closely: in the weather-only model, a day 10°F colder is expected to have about 78% more complaints. We fit negative binomial models to the first five seasons and used them to predict 2025-26 from its temperatures.
+
+The weather-only model predicted 298,374 complaints for 2025-26; 341,824 were recorded, 14.6% more. Colder weather reproduced about two thirds (65.5%) of the increase over the previous season. The rest of the gap was not spread through the winter: 92% of it arose in October and November, and in December through February recorded complaints were within 2% of the prediction.
+
+Two results limit how far this can be pushed. A model that also extrapolates the upward trend of earlier seasons overpredicts 2025-26, and when only complaints about a lack of heat are counted (leaving out hot-water-only complaints) the gap reverses. [Full analysis](rq1.html).
+
+### Inequality
+
+```{r map, fig.height = 6.5}
+nyc_zcta |>
+  left_join(rq2_zcta, by = "zcta") |>
+  ggplot() +
+  geom_sf(aes(fill = rate), color = "white", linewidth = 0.1) +
+  scale_fill_viridis_c(
+    option = "magma", direction = -1, trans = "sqrt",
+    breaks = c(10, 50, 100, 200, 300), na.value = "grey90") +
+  theme_void(base_size = 13) +
+  theme(legend.position = "bottom", legend.key.width = unit(1.5, "cm")) +
+  labs(
+    title = "Heat complaints per 1,000 renter households per season",
+    fill = NULL)
+```
+
+::: {.note}
+Average over six heating seasons, by ZCTA. Grey areas are not in the analysis. An interactive version is on the [inequality page](rq2.html).
+:::
+
+Complaint rates range from `r dec(min(rq2_zcta$rate), 1)` to `r round(max(rq2_zcta$rate))` per 1,000 renter households per season. The ten ZCTAs with the highest rates, all in the Bronx and Upper Manhattan, have `r pct(top10$share_renters)` of the city's renter households and `r pct(top10$share_complaints)` of its complaints, and the ranking of neighborhoods is nearly the same every season.
+
+In negative binomial models with one observation per ZCTA, two characteristics go with high rates. Compared with ZCTAs where under 10% of people are in poverty, the rate is `r dec(rr2("poverty_grp10-20%"))` times as high at 10-20% poverty and `r dec(rr2("poverty_grp20-30%"))` times as high at 20-30%; above 30% it does not rise further once borough is accounted for. Separately, each 10 percentage points more housing units built before 1940 goes with a `r round(100 * (rr2("old_10") - 1))`% higher rate, and this estimate hardly moves across models. [Full analysis](rq2.html).
+
+### Complaint handling
+
+```{r handling, fig.height = 4.2}
+rq3_predicted |>
+  filter(outcome %in% c("closed_3d", "repeat_14d")) |>
+  mutate(
+    outcome = recode(outcome,
+      closed_3d = "Closed within 3 days",
+      repeat_14d = "Another complaint from the building within 14 days")) |>
+  ggplot(aes(x = income_q, y = predicted, fill = income_q)) +
+  geom_col(width = 0.75) +
+  geom_text(aes(label = pct(predicted)), vjust = -0.4, size = 3.5) +
+  facet_wrap(~ fct_rev(outcome)) +
+  scale_fill_viridis_d(end = 0.9, guide = "none") +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
+  labs(
+    title = "Adjusted share of complaints, by neighborhood income group",
+    x = "Income quintile of the ZCTA",
+    y = NULL)
+```
+
+::: {.note}
+Predicted shares from logistic models that adjust for season, month, complaint scope, problem type, borough, filing channel, and building size.
+:::
+
+Complaints from the lowest-income neighborhoods are not processed worse. They close slightly faster (a median of 1.7 days against 2.0 in the highest-income group), and most of that difference disappears once building size is taken into account: large buildings generate many complaints that are closed together. For otherwise similar complaints, the share closed within three days is `r pct(p3("closed_3d", "Q1 (lowest)"))` in the lowest income group and `r pct(p3("closed_3d", "Q5 (highest)"))` in the highest. Violations are rare everywhere, at 4% to 5% of complaints.
+
+What differs is what happens afterward. Before any adjustment, another heat complaint came from the same building within 14 days for 70% of complaints in the lowest income group and 54% in the highest. For otherwise similar complaints the difference is smaller but remains: `r pct(p3("repeat_14d", "Q1 (lowest)"))` in the lowest income group against `r pct(p3("repeat_14d", "Q5 (highest)"))` in the highest, and the three groups in between are also above the highest-income group (`r pct(min(p3("repeat_14d", "Q2"), p3("repeat_14d", "Q3"), p3("repeat_14d", "Q4")))` to `r pct(max(p3("repeat_14d", "Q2"), p3("repeat_14d", "Q3"), p3("repeat_14d", "Q4")))`). [Full analysis](rq3.html).
+
+## Discussion
+
+The three questions fit together.
+
+**The 2025-26 spike was a citywide event.** Cold weather accounts for much of it but not all, and the part that weather does not explain came at the start of the heating season. It was not concentrated in poor neighborhoods: rates rose in 166 of 178 ZCTAs and in every income group, and the gap between poorer and richer neighborhoods did not widen. Nor did the handling gap grow: for otherwise similar complaints, closure times in the lowest and highest income groups stayed within about 5% of each other in every season, including the record one.
+
+**The lasting inequality is in how often the heat fails, not in how complaints are processed.** The lowest-income fifth of neighborhoods files 46% of all complaints, about 3.3 times as many per renter household as the highest-income fifth. Once filed, those complaints are closed as quickly as anywhere else. But they come back: the same buildings complain again within two weeks more often everywhere outside the highest-income neighborhoods.
+
+**Buildings matter in every part of the project.** Building size explains most of the raw differences in how complaints are closed, and building age is the most stable predictor of where complaints come from. A measure of how fast complaints are closed looks fine in the very neighborhoods where complaints are most frequent. Tracking whether problems return, and in which buildings, would describe the problem better.
+
+## Limitations
+
+::: {.limitations}
+- **Complaints are not outages.** A 311 record shows that someone reported a problem. It depends on whether the heat failed and on whether a tenant called, and one outage can produce many complaints.
+- **Closed is not fixed.** HPD's closing message describes its process, not whether the apartment got warm.
+- **Neighborhoods, not people.** Income, poverty, and building characteristics are measured for ZCTAs or buildings, not for the household that complained.
+- **One weather station.** Central Park stands in for the whole city.
+- **Associations only.** None of the models identifies a cause, and standard errors are too small where observations are not independent (days in a row, complaints from one building, neighboring ZCTAs).
+- **Fixed characteristics.** ACS estimates cover 2020-2024 and PLUTO is a single version, while complaints span six seasons.
+:::
+
+Each question's page lists the limitations specific to its analysis.
+
+## Reproducibility
+
+All code is in the [project repository](https://github.com/KrisePeng/P8105_Final_Project); its README gives the order in which the files are run. Numbers on this page for temperature and complaint handling are taken from those pages as of December 9, 2026; the figures and the inequality results are computed from the result files in the repository.

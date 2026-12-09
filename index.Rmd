@@ -24,10 +24,17 @@ Complaint counts alone do not tell the full story. A spike can reflect cold weat
 2. **[Inequality](rq2.html):** Which neighborhoods have the most complaints per renter household, and how does this relate to poverty and building age?
 3. **[Complaint handling](rq3.html):** Are complaints from lower-income neighborhoods closed more slowly, or more often without an inspection result?
 
+## What we found
+
+- **Weather explains much of the 2025-26 spike, but not all of it.** A model using temperature alone predicted 298,374 complaints for 2025-26; 341,824 were recorded. Colder weather reproduced about two thirds of the increase over the previous season, and almost all of the remaining gap arose in October and November.
+- **Complaints are concentrated in a few neighborhoods with poorer residents and older buildings.** Ten ZCTAs in the Bronx and Upper Manhattan have 9% of the city's renter households and 21% of its complaints. Complaint rates are about 1.9 times as high where 20-30% of people are in poverty as where under 10% are, and 17% higher for every 10 points more housing units built before 1940.
+- **Complaints from lower-income neighborhoods are not closed more slowly, but they come back more often.** They close in a median of 1.7 days, against 2.0 in the highest-income neighborhoods. Within 14 days, another complaint came from the same building for 70% of them, against 54%.
+
+The [project report](report.html) brings the three questions together.
+
 ## Data
 
 - [311 Service Requests from 2020 to Present](https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2020-to-Present/erm2-nwe9/about_data): 1,484,133 HEAT/HOT WATER requests, October 2020 to May 2026
-- [HPD Housing Maintenance Code Violations](https://data.cityofnewyork.us/Housing-Development/Housing-Maintenance-Code-Violations/wvxf-dwi5/about_data)
 - [NOAA daily weather, Central Park](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily)
 - [American Community Survey 2020-2024 5-year estimates](https://data.census.gov) by ZIP Code Tabulation Area
 - [NYC PLUTO](https://data.cityofnewyork.us/d/64uk-42ks): residential units and year built for every tax lot
