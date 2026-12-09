@@ -1,0 +1,224 @@
+---
+title: "RQ2 Cleaning: Complaint Rates by Neighborhood"
+output: github_document
+---
+
+This file prepares the neighborhood-level data for RQ2: which neighborhoods have the most heat complaints per renter household, and how does this relate to poverty and building age? It counts complaints in each ZIP Code Tabulation Area (ZCTA) and heating season, and adds neighborhood characteristics from the ACS and the age and size of residential buildings from PLUTO.
+
+It uses the outputs of `clean_rq3.Rmd`, `acs_from_csv.Rmd`, and `download_pluto.Rmd`, so those three files must be run first.
+
+```{r setup, message = FALSE}
+library(tidyverse)
+
+knitr::opts_chunk$set(message = FALSE, warning = FALSE)
+
+processed_dir = here::here("Data processing", "data", "processed")
+
+seasons = str_c(2020:2025, "-", 21:26)
+
+boroughs = c("BRONX", "BROOKLYN", "MANHATTAN", "QUEENS", "STATEN ISLAND")
+```
+
+## Read the three inputs
+
+```{r read}
+rq3_complaints = read_rds(file.path(processed_dir, "rq3_complaints.rds"))
+
+acs_zcta =
+  read_csv(file.path(processed_dir, "acs_zcta.csv"), col_types = cols(zcta = col_character()))
+
+pluto = read_rds(file.path(processed_dir, "pluto_bbl.rds"))
+
+stopifnot(
+  nrow(rq3_complaints) == 1484130,
+  n_distinct(acs_zcta$zcta) == nrow(acs_zcta),
+  n_distinct(pluto$bbl) == nrow(pluto))
+
+c(complaints = nrow(rq3_complaints), zcta = nrow(acs_zcta), tax_lots = nrow(pluto))
+```
+
+## Neighborhoods in the analysis
+
+The same rule as RQ3 is used, so that both questions describe the same neighborhoods: ZCTAs with fewer than 100 renter households or no median income are dropped, because their rates are unstable. The remaining ZCTAs are split into five equal-sized groups by median household income (Q1 = lowest).
+
+```{r neighborhoods}
+neighborhoods =
+  acs_zcta |>
+  filter(renter_hh >= 100, !is.na(median_income)) |>
+  mutate(
+    income_q = ntile(median_income, 5),
+    income_q = factor(income_q, levels = 1:5,
+                      labels = c("Q1 (lowest)", "Q2", "Q3", "Q4", "Q5 (highest)")))
+
+stopifnot(
+  nrow(neighborhoods) == 178,
+  !anyNA(neighborhoods$poverty_rate))
+
+neighborhoods |>
+  select(renter_hh, renter_share, median_income, poverty_rate) |>
+  summary()
+```
+
+## Complaints by ZCTA and season
+
+ZIP codes are cut to five digits, as in RQ3. Besides all HEAT/HOT WATER complaints, two other counts are kept for sensitivity checks: complaints that involve a lack of heat (as in RQ1), and the number of different buildings (BBLs) that complained, which is not inflated by many tenants reporting the same outage.
+
+```{r complaints}
+complaints_zip =
+  rq3_complaints |>
+  mutate(zip = str_sub(incident_zip, 1, 5))
+
+complaints_zcta =
+  complaints_zip |>
+  group_by(zip, season) |>
+  summarize(
+    complaints = n(),
+    heat_complaints = sum(problem %in% c("heat", "heat and hot water")),
+    complaint_buildings = n_distinct(bbl, na.rm = TRUE),
+    .groups = "drop")
+
+# Share of all complaints that fall in an analysis ZCTA
+complaints_zcta |>
+  summarize(
+    n_complaints = sum(complaints),
+    n_in_analysis = sum(complaints[zip %in% neighborhoods$zcta])) |>
+  mutate(pct_in_analysis = n_in_analysis / n_complaints) |>
+  knitr::kable(digits = 4, format.args = list(big.mark = ","))
+```
+
+Each ZCTA is assigned to the borough that most of its complaints come from, as in `rq3_extensions.Rmd`.
+
+```{r borough}
+main_borough =
+  complaints_zip |>
+  filter(borough %in% boroughs) |>
+  count(zip, borough) |>
+  group_by(zip) |>
+  slice_max(n, n = 1, with_ties = FALSE) |>
+  ungroup() |>
+  select(zcta = zip, borough)
+```
+
+## Residential buildings by ZCTA
+
+PLUTO has one row per tax lot. Only lots with at least one residential unit and a known year built are used. For each ZIP code we compute the median year built, the share of residential units in buildings built before 1940, and the share of residential units in buildings with six or more units. The two shares are weighted by units, because renters live in units, not in tax lots.
+
+```{r buildings}
+residential =
+  pluto |>
+  filter(unitsres > 0, !is.na(zipcode))
+
+# Residential lots without a year built are left out
+residential |>
+  summarize(
+    n_lots = n(),
+    n_units = sum(unitsres),
+    pct_lots_missing_year = mean(is.na(yearbuilt)),
+    pct_units_missing_year = sum(unitsres[is.na(yearbuilt)]) / sum(unitsres)) |>
+  knitr::kable(digits = 4, format.args = list(big.mark = ","))
+
+building_stock =
+  residential |>
+  filter(!is.na(yearbuilt)) |>
+  group_by(zcta = zipcode) |>
+  summarize(
+    res_buildings = n(),
+    res_units = sum(unitsres),
+    median_year_built = median(yearbuilt),
+    pct_units_pre1940 = sum(unitsres[yearbuilt < 1940]) / sum(unitsres),
+    pct_units_6plus = sum(unitsres[unitsres >= 6]) / sum(unitsres))
+```
+
+## Combine
+
+Every analysis ZCTA gets one row for each of the six seasons. A ZCTA with no complaints in a season has a count of zero, not a missing value. The complaint rate is the number of complaints per 1,000 renter households in that season.
+
+```{r combine}
+rq2_zcta_season =
+  expand_grid(zcta = neighborhoods$zcta, season = seasons) |>
+  left_join(complaints_zcta, by = c("zcta" = "zip", "season")) |>
+  mutate(
+    across(c(complaints, heat_complaints, complaint_buildings), \(x) replace_na(x, 0L))) |>
+  left_join(neighborhoods, by = "zcta") |>
+  left_join(main_borough, by = "zcta") |>
+  left_join(building_stock, by = "zcta") |>
+  mutate(
+    rate_per_1000 = 1000 * complaints / renter_hh,
+    heat_rate_per_1000 = 1000 * heat_complaints / renter_hh,
+    buildings_per_1000 = 1000 * complaint_buildings / renter_hh)
+
+stopifnot(
+  nrow(rq2_zcta_season) == 178 * 6,
+  nrow(distinct(rq2_zcta_season, zcta, season)) == nrow(rq2_zcta_season),
+  !anyNA(rq2_zcta_season$complaints),
+  !anyNA(rq2_zcta_season$rate_per_1000))
+```
+
+## Checks
+
+Missing values in the joined columns (counted in ZCTAs, not rows):
+
+```{r check-missing}
+rq2_zcta_season |>
+  distinct(zcta, borough, median_year_built, pct_units_pre1940) |>
+  summarize(
+    n_zcta = n(),
+    missing_borough = sum(is.na(borough)),
+    missing_building_stock = sum(is.na(pct_units_pre1940))) |>
+  knitr::kable()
+```
+
+Complaints and rates by season:
+
+```{r check-season}
+rq2_zcta_season |>
+  group_by(season) |>
+  summarize(
+    complaints = sum(complaints),
+    zcta_with_zero = sum(complaints == 0),
+    median_rate = median(rate_per_1000),
+    max_rate = max(rate_per_1000)) |>
+  knitr::kable(digits = 1, format.args = list(big.mark = ","))
+```
+
+Complaints per 1,000 renter households per season by income group. These should equal Figure 1 on the RQ3 page, which uses the same complaints and the same income groups.
+
+```{r check-income}
+rq2_zcta_season |>
+  group_by(income_q) |>
+  summarize(
+    n_zcta = n_distinct(zcta),
+    complaints = sum(complaints),
+    renter_hh = sum(renter_hh) / 6) |>
+  mutate(
+    share = complaints / sum(complaints),
+    per_1000 = complaints / renter_hh / 6 * 1000) |>
+  knitr::kable(digits = 3, format.args = list(big.mark = ","))
+```
+
+Building characteristics by borough:
+
+```{r check-buildings}
+rq2_zcta_season |>
+  distinct(zcta, borough, median_year_built, pct_units_pre1940, pct_units_6plus, poverty_rate) |>
+  group_by(borough) |>
+  summarize(
+    n_zcta = n(),
+    median_year_built = median(median_year_built, na.rm = TRUE),
+    pct_units_pre1940 = median(pct_units_pre1940, na.rm = TRUE),
+    pct_units_6plus = median(pct_units_6plus, na.rm = TRUE),
+    poverty_rate = median(poverty_rate)) |>
+  knitr::kable(digits = 3)
+```
+
+## Save
+
+The file is small (one row per ZCTA and season), so it is committed to the repository.
+
+```{r save}
+write_csv(rq2_zcta_season, file.path(processed_dir, "rq2_zcta_season.csv"))
+
+nrow(rq2_zcta_season)
+```
+
+Sources: NYC 311 Service Requests (`erm2-nwe9`), 2020-2024 American Community Survey 5-year estimates, and PLUTO (`64uk-42ks`).
