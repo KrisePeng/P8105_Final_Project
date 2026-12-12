@@ -198,7 +198,9 @@ p_poverty =
     legendgroup = ~borough, marker = list(size = 7, opacity = 0.7)) |>
   layout(
     xaxis = list(title = "Poverty rate", tickformat = ".0%"),
-    yaxis = list(title = "Complaints per 1,000", type = "log"))
+    yaxis = list(
+      title = "Complaints per 1,000", type = "log",
+      tickvals = c(3, 10, 30, 100, 300), ticktext = c("3", "10", "30", "100", "300")))
 
 p_old =
   plot_ly(
@@ -207,7 +209,9 @@ p_old =
     legendgroup = ~borough, showlegend = FALSE, marker = list(size = 7, opacity = 0.7)) |>
   layout(
     xaxis = list(title = "Units built before 1940", tickformat = ".0%"),
-    yaxis = list(title = "Complaints per 1,000", type = "log"))
+    yaxis = list(
+      title = "Complaints per 1,000", type = "log",
+      tickvals = c(3, 10, 30, 100, 300), ticktext = c("3", "10", "30", "100", "300")))
 
 subplot(p_poverty, p_old, nrows = 2, titleX = TRUE, titleY = TRUE, margin = 0.1) |>
   layout(legend = list(orientation = "h", y = -0.12))
@@ -297,15 +301,15 @@ valueBox(
 
 ```{r}
 valueBox(
-  str_c(pct(p3("violation", "Q1 (lowest)")), " vs ", pct(p3("violation", "Q5 (highest)"))),
+  str_c(pct(p3("violation", "Q1 (lowest)"), 0.1), " vs ", pct(p3("violation", "Q5 (highest)"), 0.1)),
   icon = "fa-gavel", color = "primary")
 ```
 
-### followed by another complaint within 14 days
+### followed by another complaint within 14 days: lowest vs highest income group
 
 ```{r}
 valueBox(
-  str_c(pct(raw_repeat("Q1 (lowest)")), " vs ", pct(raw_repeat("Q5 (highest)"))),
+  str_c(pct(p3("repeat_14d", "Q1 (lowest)")), " vs ", pct(p3("repeat_14d", "Q5 (highest)"))),
   icon = "fa-redo", color = "warning")
 ```
 
