@@ -26,7 +26,7 @@ caption { color: #4a5568; font-size: .92em; text-align: left; }
 @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
 ```
 
-```{r setup, results="hide", fig.show="hide"}
+```{r setup, include=FALSE}
 library(tidyverse)
 library(lubridate)
 knitr::opts_chunk$set(echo = TRUE, message = FALSE,
