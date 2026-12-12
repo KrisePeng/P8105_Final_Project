@@ -91,7 +91,12 @@ The files must be run in this order, because each step reads what an earlier ste
 2. **RQ1:** `Data processing/rq1/rq1_datacleaning.Rmd`, then `rq1/rq1_analysis.Rmd` and `rq1/rq1_modeling.Rmd`
 3. **RQ2:** `Data processing/clean_rq2.Rmd`, `rq2_analysis.Rmd`, `rq2_models.Rmd`
 4. **RQ3:** `Data processing/rq3_analysis.Rmd`, `rq3_models.Rmd`, `rq3_extensions.Rmd` (the last one also needs the RQ1 daily file)
-5. **Website:** `rmarkdown::render_site()` from the project root, then the dashboard with `rmarkdown::render("dashboard.Rmd", output_format = "flexdashboard::flex_dashboard")`
+5. **Website:** render the pages one at a time from the project root, then the dashboard:
+
+   ```r
+   for (page in c("index.Rmd", "rq1.Rmd", "rq2.Rmd", "rq3.Rmd", "report.Rmd", "about.Rmd")) rmarkdown::render_site(page)
+   rmarkdown::render("dashboard.Rmd", output_format = "flexdashboard::flex_dashboard")
+   ```
 
 Notes:
 
