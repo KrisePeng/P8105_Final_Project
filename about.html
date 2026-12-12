@@ -29,9 +29,6 @@
        h6 {font-size: 12px;}
        code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
        pre:not([class]) { background-color: white }</style>
-<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
-<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
-<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
@@ -224,69 +221,6 @@ $(document).ready(function () {
 
 
 
-<style type="text/css">
-
-#TOC {
-  margin: 25px 0px 20px 0px;
-}
-@media (max-width: 768px) {
-#TOC {
-  position: relative;
-  width: 100%;
-}
-}
-
-@media print {
-.toc-content {
-  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
-  float: right;
-}
-}
-
-.toc-content {
-  padding-left: 30px;
-  padding-right: 40px;
-}
-
-div.main-container {
-  max-width: 1200px;
-}
-
-div.tocify {
-  width: 20%;
-  max-width: 260px;
-  max-height: 85%;
-}
-
-@media (min-width: 768px) and (max-width: 991px) {
-  div.tocify {
-    width: 25%;
-  }
-}
-
-@media (max-width: 767px) {
-  div.tocify {
-    width: 100%;
-    max-width: none;
-  }
-}
-
-.tocify ul, .tocify li {
-  line-height: 20px;
-}
-
-.tocify-subheader .tocify-item {
-  font-size: 0.90em;
-}
-
-.tocify .list-group-item {
-  border-radius: 0px;
-}
-
-
-</style>
-
-
 
 </head>
 
@@ -294,16 +228,6 @@ div.tocify {
 
 
 <div class="container-fluid main-container">
-
-
-<!-- setup 3col/9col grid for toc_float and main content  -->
-<div class="row">
-<div class="col-xs-12 col-sm-4 col-md-3">
-<div id="TOC" class="tocify">
-</div>
-</div>
-
-<div class="toc-content col-xs-12 col-sm-8 col-md-9">
 
 
 
@@ -363,45 +287,78 @@ div.tocify {
 </div>
 
 
+<style type="text/css">
+h2 { color: #1f3a5f; margin-top: 1.6em; padding-bottom: 6px; border-bottom: 1px solid #e3e8ef; }
+.team-table table { width: auto; min-width: 320px; }
+.team-table th, .team-table td { text-align: left; padding: 8px 28px 8px 0 !important; }
+.team-table th { color: #1f3a5f; border-bottom: 2px solid #e3e8ef; }
+.site-links li { margin-bottom: 4px; }
+</style>
 <p>This website is our final project for P8105 Data Science I at
-Columbia University Mailman School of Public Health, Fall 2026.</p>
+Columbia University Mailman School of Public Health, Fall 2026. It looks
+at New York City’s 311 heat and hot water complaints over six heating
+seasons, from October 2020 to May 2026.</p>
+<div id="team" class="section level2">
+<h2>Team</h2>
+<div class="team-table">
 <table>
 <thead>
 <tr class="header">
-<th>Name</th>
-<th>UNI</th>
+<th align="left">Name</th>
+<th align="left">UNI</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Zhenghong Chen</td>
-<td>zc2959</td>
+<td align="left">Zhenghong Chen</td>
+<td align="left">zc2959</td>
 </tr>
 <tr class="even">
-<td>Xinyan Xu</td>
-<td>xx2554</td>
+<td align="left">Xinyan Xu</td>
+<td align="left">xx2554</td>
 </tr>
 <tr class="odd">
-<td>Changshen Chen</td>
-<td>cc5604</td>
+<td align="left">Changshen Chen</td>
+<td align="left">cc5604</td>
 </tr>
 <tr class="even">
-<td>Yan Peng</td>
-<td>yp2846</td>
+<td align="left">Yan Peng</td>
+<td align="left">yp2846</td>
 </tr>
 <tr class="odd">
-<td>Tianqing Wang</td>
-<td>tw3131</td>
+<td align="left">Tianqing Wang</td>
+<td align="left">tw3131</td>
 </tr>
 </tbody>
 </table>
-<p>Code and data processing files are on <a
-href="https://github.com/KrisePeng/P8105_Final_Project">GitHub</a>.</p>
-
-
-
 </div>
 </div>
+<div id="on-this-website" class="section level2">
+<h2>On this website</h2>
+<div class="site-links">
+<ul>
+<li><a href="rq1.html">Temperature &amp; Complaints</a>: can cold
+weather explain the 2025-26 spike?</li>
+<li><a href="rq2.html">Neighborhood Inequality</a>: which neighborhoods
+have the most complaints per renter household?</li>
+<li><a href="rq3.html">Complaint Handling</a>: are complaints from
+lower-income neighborhoods handled differently?</li>
+<li><a href="dashboard.html">Dashboard</a>: an interactive summary of
+all three questions</li>
+<li><a href="report.html">Report</a>: the full project report</li>
+</ul>
+</div>
+</div>
+<div id="code-and-data" class="section level2">
+<h2>Code and data</h2>
+<p>All code and data processing files are on <a
+href="https://github.com/KrisePeng/P8105_Final_Project">GitHub</a>. The
+README lists the data sources and the order in which the files are
+run.</p>
+</div>
+
+
+
 
 </div>
 
@@ -434,35 +391,6 @@ $(document).ready(function () {
 
 <!-- code folding -->
 
-<script>
-$(document).ready(function ()  {
-
-    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
-    $('.unlisted.unnumbered').addClass('toc-ignore')
-
-    // move toc-ignore selectors from section div to header
-    $('div.section.toc-ignore')
-        .removeClass('toc-ignore')
-        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
-
-    // establish options
-    var options = {
-      selectors: "h1,h2,h3",
-      theme: "bootstrap3",
-      context: '.toc-content',
-      hashGenerator: function (text) {
-        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
-      },
-      ignoreSelector: ".toc-ignore",
-      scrollTo: 0
-    };
-    options.showAndHide = true;
-    options.smoothScroll = true;
-
-    // tocify
-    var toc = $("#TOC").tocify(options).data("toc-tocify");
-});
-</script>
 
 <!-- dynamically load mathjax for compatibility with self-contained -->
 <script>

@@ -2,18 +2,42 @@
 title: "About"
 output:
   html_document:
+    toc: false
     code_folding: none
 ---
 
-This website is our final project for P8105 Data Science I at Columbia University Mailman School of Public Health, Fall 2026.
+```{css, echo=FALSE}
+h2 { color: #1f3a5f; margin-top: 1.6em; padding-bottom: 6px; border-bottom: 1px solid #e3e8ef; }
+.team-table table { width: auto; min-width: 320px; }
+.team-table th, .team-table td { text-align: left; padding: 8px 28px 8px 0 !important; }
+.team-table th { color: #1f3a5f; border-bottom: 2px solid #e3e8ef; }
+.site-links li { margin-bottom: 4px; }
+```
 
+This website is our final project for P8105 Data Science I at Columbia University Mailman School of Public Health, Fall 2026. It looks at New York City's 311 heat and hot water complaints over six heating seasons, from October 2020 to May 2026.
+
+## Team
+
+::: {.team-table}
 | Name | UNI |
-|---|---|
+|:---|:---|
 | Zhenghong Chen | zc2959 |
 | Xinyan Xu | xx2554 |
 | Changshen Chen | cc5604 |
 | Yan Peng | yp2846 |
 | Tianqing Wang | tw3131 |
+:::
 
-Code and data processing files are on
-[GitHub](https://github.com/KrisePeng/P8105_Final_Project).
+## On this website
+
+::: {.site-links}
+- [Temperature & Complaints](rq1.html): can cold weather explain the 2025-26 spike?
+- [Neighborhood Inequality](rq2.html): which neighborhoods have the most complaints per renter household?
+- [Complaint Handling](rq3.html): are complaints from lower-income neighborhoods handled differently?
+- [Dashboard](dashboard.html): an interactive summary of all three questions
+- [Report](report.html): the full project report
+:::
+
+## Code and data
+
+All code and data processing files are on [GitHub](https://github.com/KrisePeng/P8105_Final_Project). The README lists the data sources and the order in which the files are run.
