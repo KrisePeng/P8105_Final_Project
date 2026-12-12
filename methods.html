@@ -74,14 +74,18 @@ we computed the time from creation to closure and flagged open
 complaints and impossible closure times. HPD’s free-text closing message
 takes 31 distinct values, which we grouped into ten closure types such
 as “restored,” “duplicate,” “no access,” and “violation.”</p>
-<p><strong>Combining.</strong> Complaints were linked to neighborhoods
-by ZIP code and to buildings by the borough-block-lot ID. The same 178
-ZCTAs are used throughout: those with at least 100 renter households and
-a median income estimate. They contain 99.98% of complaints. Every join
-was checked to leave the number of complaints unchanged.</p>
-<p><strong>Three analysis datasets.</strong> For temperature, one row
-per day (1,459 days). For inequality, one row per ZCTA and season. For
-complaint handling, one row per complaint.</p>
+<p><strong>Combining.</strong> Complaints were linked to neighborhood
+characteristics using ZIP codes and to building characteristics using
+borough-block-lot identifiers (BBLs). The neighborhood analyses included
+178 ZCTAs with at least 100 renter households and an available median
+household income estimate. These ZCTAs accounted for 99.98% of all
+cleaned complaints. The citywide temperature analysis retained all
+cleaned complaint records.</p>
+<p><strong>Three analysis datasets.</strong> The temperature analysis
+used daily observations across six heating seasons (1,459 days). The
+inequality analysis used complaint counts aggregated by ZCTA, with
+additional season-specific summaries to examine changes over time. The
+complaint-handling analysis used individual complaint records.</p>
 <p>Four days in April 2024 have no complaints recorded at all; they and
 the following day are left out of the daily temperature models.</p>
 <p>We first describe each dataset without any model, and then fit the

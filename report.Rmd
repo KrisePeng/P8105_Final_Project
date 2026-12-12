@@ -108,7 +108,7 @@ With this background, we asked three questions, one for each possible explanatio
 
 These are the questions in our proposal, and they stayed the same. What changed was how we answered them:
 
-- **Whether a complaint was "resolved."** We first planned to compare closure times and closure reasons only. Looking at the data showed that a complaint can be closed quickly without anything being fixed, so we added a measure of whether another complaint came from the same building soon afterward.
+- **Whether a complaint was "resolved."** We first planned to compare closure times and closure reasons only. Since administrative closure does not necessarily indicate that a heating problem has been resolved, we extended the analysis to examine whether another complaint was filed from the same building within 14 days of closure.
 - **Poverty as groups, not a line.** We expected complaint rates to rise steadily with poverty. They rise and then level off, so the poverty rate enters our models as four groups.
 - **Violations.** The proposal listed HPD's violations dataset. We did not use it; whether a complaint ended with a violation is taken from the closing message of the 311 record.
 
@@ -133,9 +133,9 @@ Answering the three questions required linking complaints to the weather on the 
 
 **Cleaning.** The complaint type appears with two spellings and was matched regardless of case. Three records outside the heat law were removed, leaving 1,484,130 complaints. For each complaint we computed the time from creation to closure and flagged open complaints and impossible closure times. HPD's free-text closing message takes 31 distinct values, which we grouped into ten closure types such as "restored," "duplicate," "no access," and "violation."
 
-**Combining.** Complaints were linked to neighborhoods by ZIP code and to buildings by the borough-block-lot ID. The same 178 ZCTAs are used throughout: those with at least 100 renter households and a median income estimate. They contain 99.98% of complaints. Every join was checked to leave the number of complaints unchanged.
+**Combining.** Complaints were linked to neighborhood characteristics using ZIP codes and to building characteristics using borough-block-lot identifiers (BBLs). The neighborhood analyses included 178 ZCTAs with at least 100 renter households and an available median household income estimate. These ZCTAs accounted for 99.98% of all cleaned complaints. The citywide temperature analysis retained all cleaned complaint records.
 
-**Three analysis datasets.** For temperature, one row per day (1,459 days). For inequality, one row per ZCTA and season. For complaint handling, one row per complaint.
+**Three analysis datasets.** The temperature analysis used daily observations across six heating seasons (1,459 days). The inequality analysis used complaint counts aggregated by ZCTA, with additional season-specific summaries to examine changes over time. The complaint-handling analysis used individual complaint records.
 
 Four days in April 2024 have no complaints recorded at all; they and the following day are left out of the daily temperature models.
 
@@ -158,29 +158,36 @@ season_totals |>
     y = "Complaints")
 ```
 
+
 ```{r season-weather}
 season_weather =
   rq1_daily |>
   group_by(season) |>
   summarize(
     complaints = sum(complaints, na.rm = TRUE),
-    mean_low = mean(tmin),
-    freezing_days = sum(tmin <= 32))
+    mean_temp = mean(tavg, na.rm = TRUE),
+    freezing_days = sum(tmin <= 32, na.rm = TRUE),
+    .groups = "drop"
+  )
 
 season_weather |>
   mutate(
     complaints = num(complaints),
-    mean_low = dec(mean_low, 1)) |>
+    mean_temp = dec(mean_temp, 2)) |>
   knitr::kable(
-    col.names = c("Season", "Complaints", "Average daily low (°F)", "Days at or below 32°F"),
+    col.names = c("Season", "Complaints",
+                  "Mean daily temperature (°F)",
+                  "Days with minimum temperature ≤ 32°F"),
     align = "lrrr")
 ```
 
 ::: {.note}
-Daily minimum temperature at Central Park, October 1 to May 31 of each season.
+Daily mean temperature was calculated as the average of the daily minimum and maximum temperatures recorded at Central Park. Freezing days were defined as days with a minimum temperature at or below 32°F.
 :::
 
-Complaints rose in every season. The 2025-26 season was also the coldest of the six: its average daily low was `r dec(last(season_weather$mean_low), 1)`°F, and `r last(season_weather$freezing_days)` days were at or below freezing, more than in any other season. Cold weather is therefore a plausible explanation for the record. It cannot be the whole story, though, because complaints also rose in 2022-23 and 2023-24, the two mildest seasons. Separating the two needs a model of daily complaints, which is in the next section.
+Recorded complaints increased in each of the six heating seasons, from 178,418 in 2020–21 to 341,824 in 2025–26. Compared with the previous season, complaints increased by 21.9%, while mean daily temperature declined from 47.76°F to 45.95°F.
+
+Although 2025–26 was the coldest season in our study, complaints also increased during 2022–23 and 2023–24, the two warmest seasons. These patterns suggest that temperature alone may not fully explain the upward trend in complaints.
 
 ### Where complaints come from
 
@@ -225,11 +232,13 @@ Each question was answered with a regression model fit to its own dataset. The f
 
 ### Temperature
 
-On the daily scale, temperature and complaints move together closely: in the weather-only model, a day 10°F colder is expected to have about 78% more complaints. We fit negative binomial models to the first five seasons and used them to predict 2025-26 from its temperatures.
+We fitted negative binomial regression models using daily complaint counts from the first five heating seasons (2020–21 through 2024–25) and reserved 2025–26 for out-of-sample prediction. In the weather-only model, a 10°F decrease in daily mean temperature was associated with approximately 78% more expected daily complaints.
 
-The weather-only model predicted 298,374 complaints for 2025-26; 341,824 were recorded, 14.6% more. Colder weather reproduced about two thirds (65.5%) of the increase over the previous season. The rest of the gap was not spread through the winter: 92% of it arose in October and November, and in December through February recorded complaints were within 2% of the prediction.
+The weather-only model predicted 298,374 complaints for 2025–26, compared with 341,824 recorded complaints. The observed total exceeded the prediction by 43,450 complaints (14.6%). October and November accounted for 92.3% of this seasonal prediction gap, while complaints from December through February were only 1.8% above predictions.
 
-Two results limit how far this can be pushed. A model that also extrapolates the upward trend of earlier seasons overpredicts 2025-26, and when only complaints about a lack of heat are counted (leaving out hot-water-only complaints) the gap reverses. [Full analysis](rq1.html).
+Between 2024–25 and 2025–26, recorded complaints increased by 61,397. The model predicted an increase of 40,196 complaints based on the temperature differences between the two seasons, reproducing 65.5% of the observed increase.
+
+The results were sensitive to model specification and complaint definition. The trend-adjusted model overpredicted the seasonal total by 38,415 complaints. Restricting the analysis to complaints involving a lack of heat also reversed the direction of the prediction gap. [Full analysis](rq1.html).
 
 ### Inequality
 
@@ -264,21 +273,17 @@ rq3_predicted |>
 Predicted shares from logistic models that adjust for season, month, complaint scope, problem type, borough, filing channel, and building size.
 :::
 
-Once building size and the other controls are taken into account, most of the faster closure in lower-income neighborhoods disappears. For otherwise similar complaints, the share closed within three days is `r pct(p3("closed_3d", "Q1 (lowest)"))` in the lowest income group and `r pct(p3("closed_3d", "Q5 (highest)"))` in the highest. Complaints from lower-income neighborhoods are not processed worse.
+After adjustment for building size and other complaint characteristics, the difference in closure times between income groups narrowed substantially. The predicted probability of closure within three days was `r pct(p3("closed_3d", "Q1 (lowest)"), 0.1)` in the lowest-income group and `r pct(p3("closed_3d", "Q5 (highest)"), 0.1)` in the highest-income group.
 
-The gap in renewed complaints is smaller after adjustment, but it remains: `r pct(p3("repeat_14d", "Q1 (lowest)"))` in the lowest income group against `r pct(p3("repeat_14d", "Q5 (highest)"))` in the highest, and the three groups in between are also above the highest-income group (`r pct(min(p3("repeat_14d", "Q2"), p3("repeat_14d", "Q3"), p3("repeat_14d", "Q4")))` to `r pct(max(p3("repeat_14d", "Q2"), p3("repeat_14d", "Q3"), p3("repeat_14d", "Q4")))`). [Full analysis](rq3.html).
+Differences in subsequent complaints persisted after adjustment. The predicted probability of another complaint from the same building within 14 days of closure was `r pct(p3("repeat_14d", "Q1 (lowest)"), 0.1)` in the lowest-income group and `r pct(p3("repeat_14d", "Q5 (highest)"), 0.1)` in the highest-income group. The three intermediate income groups also had higher predicted probabilities than the highest-income group, ranging from `r pct(min(p3("repeat_14d", "Q2"), p3("repeat_14d", "Q3"), p3("repeat_14d", "Q4")), 0.1)` to `r pct(max(p3("repeat_14d", "Q2"), p3("repeat_14d", "Q3"), p3("repeat_14d", "Q4")), 0.1)`. [Full analysis](rq3.html).
 
 ## Discussion
 
-Taken together, the three questions fit into one picture.
+**Colder weather accounted for part of the increase in complaints.** The weather-only model reproduced 65.5% of the year-over-year increase in 2025–26. Most of the seasonal prediction gap occurred in October and November. Over the six-year study period, complaint rates increased in 166 of 178 ZCTAs. Neighborhoods with higher poverty rates and a greater proportion of older housing generally experienced higher complaint rates.
 
-**The 2025-26 spike was a citywide event.** Cold weather accounts for much of it but not all, and the part that weather does not explain came at the start of the heating season. It was not concentrated in poor neighborhoods: rates rose in 166 of 178 ZCTAs and in every income group, and the gap between poorer and richer neighborhoods did not widen. Nor did the handling gap grow: for otherwise similar complaints, closure times in the lowest and highest income groups stayed within about 5% of each other in every season, including the record one.
+**Lower-income neighborhoods had higher complaint rates despite similar adjusted closure times.** The lowest-income quintile accounted for 45.6% of all complaints. Its complaint rate per renter household was approximately 3.3 times that of the highest-income quintile. After adjustment, the predicted probability of closure within three days was 77.9% in the lowest-income group and 77.1% in the highest.
 
-**The lasting inequality is in how often the heat fails, not in how complaints are processed.** The lowest-income fifth of neighborhoods files 46% of all complaints, about 3.3 times as many per renter household as the highest-income fifth. Once filed, those complaints are closed as quickly as anywhere else. But they come back: the same buildings complain again within two weeks more often everywhere outside the highest-income neighborhoods.
-
-**Buildings matter in every part of the project.** Building size explains most of the raw differences in how complaints are closed, and building age is the most stable predictor of where complaints come from. A measure of how fast complaints are closed looks fine in the very neighborhoods where complaints are most frequent. Tracking whether problems return, and in which buildings, would describe the problem better.
-
-These conclusions rest on public records that were not collected to answer our questions, and the limits of those records are set out below.
+**Closure time alone may provide an incomplete measure of complaint resolution.** Differences in closure times narrowed substantially after adjustment for building size and other complaint characteristics. However, the adjusted probability of another complaint from the same building within 14 days of closure remained higher in the lowest-income group (66.4% vs. 58.7%). Tracking subsequent complaints alongside closure times may help identify buildings with recurring heating or hot water concerns.
 
 ## Limitations
 
@@ -291,7 +296,7 @@ These conclusions rest on public records that were not collected to answer our q
 
 **One weather station stands in for the whole city.** Temperatures at Central Park can differ from those in other parts of the city, so the temperature models describe citywide weather and not local conditions.
 
-**The models describe associations, and their uncertainty is understated.** None of the models identifies a cause. Their standard errors are also too small where observations are not independent: days in a row, complaints from the same building, and neighboring ZCTAs all resemble each other.
+**Model assumptions and uncertainty.** The analyses describe associations and do not establish causal relationships. Daily complaint counts may be correlated over time, complaints from the same building may share common characteristics, and neighboring ZCTAs may exhibit spatial dependence. Ignoring these correlations may lead to underestimated standard errors and overly narrow confidence intervals.
 :::
 
 Each question's page lists the limitations specific to its analysis.
