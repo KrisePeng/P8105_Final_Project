@@ -114,6 +114,90 @@ raw_repeat = function(q) {
 }
 ```
 
+```{css, echo=FALSE}
+/* Match the navigation bar of the other pages of the website */
+.navbar-inverse { background-color: #2c3e50; border-color: #2c3e50; }
+.navbar-inverse .navbar-nav > .active > a,
+.navbar-inverse .navbar-nav > .active > a:hover,
+.navbar-inverse .navbar-nav > .active > a:focus,
+.navbar-inverse .navbar-nav > li > a:hover { color: #ffffff; background-color: #1a242f; }
+.navbar-inverse .navbar-collapse { border-color: #2c3e50; }
+```
+
+Weather and seasons {data-icon="fa-thermometer-half"}
+=======================================================================
+
+Row {data-height=130}
+-----------------------------------------------------------------------
+
+### complaints recorded in 2025-26
+
+```{r}
+valueBox(num(observed_2025), icon = "fa-phone", color = "primary")
+```
+
+### expected from temperature alone
+
+```{r}
+valueBox(num(expected_2025), icon = "fa-thermometer-half", color = "primary")
+```
+
+### above the temperature-only expectation
+
+```{r}
+valueBox(
+  str_c("+", dec(100 * (observed_2025 - expected_2025) / expected_2025, 1), "%"),
+  icon = "fa-arrow-up", color = "warning")
+```
+
+### more complaints on a day 10°F colder
+
+```{r}
+valueBox(
+  str_c("+", round(100 * (exp(-10 * coef(nb_weather)[["tavg"]]) - 1)), "%"),
+  icon = "fa-snowflake", color = "primary")
+```
+
+Row
+-----------------------------------------------------------------------
+
+### Daily complaints and temperature: 2025-26 compared with the five earlier seasons
+
+```{r}
+rq1_daily |>
+  filter(model_eligible) |>
+  mutate(
+    season_group = if_else(season == "2025-26", "2025-26", "2020-21 to 2024-25"),
+    season_group = factor(season_group, levels = c("2020-21 to 2024-25", "2025-26")),
+    label = str_c(date, "<br>", round(tavg), "°F<br>", num(complaints), " complaints")) |>
+  arrange(season_group) |>
+  plot_ly(
+    x = ~tavg, y = ~complaints, color = ~season_group, colors = c("#c3c9d1", "#b85c38"),
+    type = "scatter", mode = "markers", text = ~label, hoverinfo = "text",
+    marker = list(size = 5, opacity = 0.6)) |>
+  layout(
+    xaxis = list(title = "Daily mean temperature (°F)"),
+    yaxis = list(title = "Complaints per day"),
+    legend = list(orientation = "h", y = -0.2))
+```
+
+> Each point is a day from October to May. The five days around the April 2024 reporting gap are left out, as in the temperature models.
+
+### 2025-26: recorded complaints and complaints expected from temperature alone (cumulative)
+
+```{r}
+plot_ly(test_df, x = ~date) |>
+  add_lines(y = ~cum_observed, name = "Recorded", line = list(color = "#202b33", width = 3)) |>
+  add_lines(y = ~cum_expected, name = "Expected from temperature", line = list(color = "#b85c38", width = 3)) |>
+  layout(
+    xaxis = list(title = ""),
+    yaxis = list(title = "Cumulative complaints"),
+    hovermode = "x unified",
+    legend = list(orientation = "h", y = -0.2))
+```
+
+> Expected complaints come from a negative binomial model of daily complaints on daily mean temperature, fitted to the 2020-21 to 2024-25 seasons.
+
 Neighborhoods {data-icon="fa-map"}
 =======================================================================
 
@@ -123,25 +207,25 @@ Row {data-height=130}
 ### complaints per 1,000 renter households per season
 
 ```{r}
-valueBox(round(city_rate), color = "primary")
+valueBox(round(city_rate), icon = "fa-house", color = "primary")
 ```
 
 ### of complaints come from 10 ZCTAs with `r pct(top10$share_renters)` of renters
 
 ```{r}
-valueBox(pct(top10$share_complaints), color = "primary")
+valueBox(pct(top10$share_complaints), icon = "fa-location-dot", color = "primary")
 ```
 
 ### the complaint rate at 20-30% poverty, vs under 10%
 
 ```{r}
-valueBox(str_c(dec(rr2("poverty_grp20-30%"), 1), " times"), color = "primary")
+valueBox(str_c(dec(rr2("poverty_grp20-30%"), 1), " times"), icon = "fa-sack-dollar", color = "primary")
 ```
 
 ### complaint rate per 10 points more pre-1940 housing
 
 ```{r}
-valueBox(str_c("+", round(100 * (rr2("old_10") - 1)), "%"), color = "primary")
+valueBox(str_c("+", round(100 * (rr2("old_10") - 1)), "%"), icon = "fa-building", color = "primary")
 ```
 
 Row
@@ -177,6 +261,8 @@ map_plot =
 ggplotly(map_plot, tooltip = "text") |>
   style(hoveron = "fills")
 ```
+
+> Average over six heating seasons. Grey areas are ZCTAs not in the analysis. The color scale is a square-root scale.
 
 ### Complaint rate by poverty rate (top) and by share of housing built before 1940 (bottom) {data-width=440}
 
@@ -217,71 +303,7 @@ subplot(p_poverty, p_old, nrows = 2, titleX = TRUE, titleY = TRUE, margin = 0.1)
   layout(legend = list(orientation = "h", y = -0.12))
 ```
 
-Weather and seasons {data-icon="fa-thermometer-half"}
-=======================================================================
-
-Row {data-height=130}
------------------------------------------------------------------------
-
-### complaints recorded in 2025-26
-
-```{r}
-valueBox(num(observed_2025), icon = "fa-phone", color = "primary")
-```
-
-### expected from temperature alone
-
-```{r}
-valueBox(num(expected_2025), icon = "fa-thermometer-half", color = "primary")
-```
-
-### above the temperature-only expectation
-
-```{r}
-valueBox(
-  str_c("+", dec(100 * (observed_2025 - expected_2025) / expected_2025, 1), "%"),
-  icon = "fa-arrow-up", color = "warning")
-```
-
-### more complaints on a day 10°F colder
-
-```{r}
-valueBox(
-  str_c("+", round(100 * (exp(-10 * coef(nb_weather)[["tavg"]]) - 1)), "%"),
-  icon = "fa-snowflake", color = "primary")
-```
-
-Row
------------------------------------------------------------------------
-
-### Daily complaints and temperature, by heating season (each point is a day)
-
-```{r}
-rq1_daily |>
-  filter(model_eligible) |>
-  mutate(label = str_c(date, "<br>", round(tavg), "°F<br>", num(complaints), " complaints")) |>
-  plot_ly(
-    x = ~tavg, y = ~complaints, color = ~season, colors = viridisLite::viridis(6, end = 0.9),
-    type = "scatter", mode = "markers", text = ~label, hoverinfo = "text",
-    marker = list(size = 5, opacity = 0.5)) |>
-  layout(
-    xaxis = list(title = "Daily mean temperature (°F)"),
-    yaxis = list(title = "Complaints per day"),
-    legend = list(orientation = "h", y = -0.2))
-```
-
-### 2025-26: recorded complaints and complaints expected from temperature alone (cumulative)
-
-```{r}
-plot_ly(test_df, x = ~date) |>
-  add_lines(y = ~cum_observed, name = "Recorded", line = list(color = "#202b33", width = 3)) |>
-  add_lines(y = ~cum_expected, name = "Expected from temperature", line = list(color = "#b85c38", width = 3)) |>
-  layout(
-    xaxis = list(title = ""),
-    yaxis = list(title = "Cumulative complaints"),
-    hovermode = "x unified",
-    legend = list(orientation = "h", y = -0.2))
-```
+> Each point is a ZCTA; the vertical axis is on a log scale.
 
 Complaint handling {data-icon="fa-check-square"}
 =======================================================================
@@ -316,27 +338,56 @@ valueBox(
 Row
 -----------------------------------------------------------------------
 
-### How complaints were closed, by neighborhood income group (adjusted share of complaints)
+### How complaints ended: each income group compared with the highest-income group (adjusted, percentage points)
 
 ```{r}
-rq3_predicted |>
+outcome_levels = c(
+  "Closed within 3 days", "Renewed within 14 days",
+  "Closed as a duplicate", "Closed: no access", "Violation issued")
+
+q5_share =
+  rq3_predicted |>
+  filter(income_q == "Q5 (highest)") |>
+  select(outcome, q5 = predicted)
+
+handling_df =
+  rq3_predicted |>
+  filter(income_q != "Q5 (highest)") |>
+  left_join(q5_share, by = "outcome") |>
   mutate(
-    outcome_label = recode(outcome,
-      closed_3d = "Closed within 3 days",
-      duplicate = "Closed as duplicate",
-      no_access = "Closed: no access",
-      violation = "Violation issued",
-      repeat_14d = "Another complaint within 14 days"),
-    label = str_c(outcome_label, "<br>", income_q, ": ", pct(predicted, 0.1))) |>
-  arrange(outcome_label, income_q) |>
-  plot_ly(
-    x = ~income_q, y = ~predicted, color = ~outcome_label, colors = "Dark2",
-    type = "scatter", mode = "lines+markers", text = ~label, hoverinfo = "text") |>
-  layout(
-    xaxis = list(title = "Income quintile of the ZCTA"),
-    yaxis = list(title = "", tickformat = ".0%", rangemode = "tozero"),
-    legend = list(orientation = "h", y = -0.25))
+    outcome_label = case_when(
+      outcome == "closed_3d" ~ "Closed within 3 days",
+      outcome == "repeat_14d" ~ "Renewed within 14 days",
+      outcome == "duplicate" ~ "Closed as a duplicate",
+      outcome == "no_access" ~ "Closed: no access",
+      outcome == "violation" ~ "Violation issued"),
+    outcome_label = factor(outcome_label, levels = rev(outcome_levels)),
+    diff_pp = 100 * (predicted - q5),
+    # small vertical offsets so the four groups in a row do not overlap
+    y_pos = as.numeric(outcome_label) + (as.numeric(income_q) - 2.5) * 0.15,
+    label = str_c(
+      outcome_label, "<br>", income_q, ": ", pct(predicted, 0.1),
+      " (Q5: ", pct(q5, 0.1), ")<br>Difference: ",
+      if_else(diff_pp > 0, "+", ""), dec(diff_pp, 1), " points"))
+
+handling_plot =
+  handling_df |>
+  ggplot(aes(x = diff_pp, y = y_pos)) +
+  geom_vline(xintercept = 0, color = "grey50") +
+  geom_point(aes(color = income_q, text = label), size = 3) +
+  scale_color_manual(values = income_colors) +
+  scale_y_continuous(breaks = 1:5, labels = rev(outcome_levels), minor_breaks = NULL) +
+  labs(
+    x = "Difference from the highest-income group (percentage points)",
+    y = NULL, color = NULL) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+ggplotly(handling_plot, tooltip = "text") |>
+  layout(legend = list(orientation = "h", y = -0.2))
 ```
+
+> Predicted shares from logistic models adjusted for season, month, complaint scope, problem type, borough, filing channel, and building size. Each point is the difference between an income group and the highest-income group (Q5); points right of zero mean a higher share than in Q5.
 
 ### Another complaint from the same building within 14 days, by how the first one was closed
 
@@ -363,3 +414,5 @@ rq3_repeat_type |>
     yaxis = list(title = "", tickformat = ".0%"),
     legend = list(orientation = "h", y = -0.25))
 ```
+
+> Unadjusted shares: for each closure type, the share of complaints followed by another heat complaint from the same building within 14 days of closure.
