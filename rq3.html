@@ -1,430 +1,38 @@
 <!DOCTYPE html>
-
-<html>
-
+<html lang="en">
 <head>
-
-<meta charset="utf-8" />
-<meta name="generator" content="pandoc" />
-<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
-
-
-
-
-<title>Are Heat Complaints Handled Differently in Lower-Income Neighborhoods?</title>
-
-<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
-<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<link href="site_libs/bootstrap-3.3.5/css/flatly.min.css" rel="stylesheet" />
-<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
-<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
-<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
-<style>h1 {font-size: 34px;}
-       h1.title {font-size: 38px;}
-       h2 {font-size: 30px;}
-       h3 {font-size: 24px;}
-       h4 {font-size: 18px;}
-       h5 {font-size: 16px;}
-       h6 {font-size: 12px;}
-       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
-       pre:not([class]) { background-color: white }</style>
-<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
-<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
-<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
-<script src="site_libs/navigation-1.1/tabsets.js"></script>
-<script src="site_libs/navigation-1.1/codefolding.js"></script>
-<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
-<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
-<script src="site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
-<script src="site_libs/plotly-binding-4.12.1/plotly.js"></script>
-<script src="site_libs/typedarray-0.1/typedarray.min.js"></script>
-<link href="site_libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet" />
-<script src="site_libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
-<link href="site_libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet" />
-<script src="site_libs/plotly-main-2.25.2/plotly-latest.min.js"></script>
-<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
-<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
-
-<style type="text/css">
-  code{white-space: pre-wrap;}
-  span.smallcaps{font-variant: small-caps;}
-  span.underline{text-decoration: underline;}
-  div.column{display: inline-block; vertical-align: top; width: 50%;}
-  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
-  ul.task-list{list-style: none;}
-    </style>
-
-<style type="text/css">code{white-space: pre;}</style>
-<script type="text/javascript">
-if (window.hljs) {
-  hljs.configure({languages: []});
-  hljs.initHighlightingOnLoad();
-  if (document.readyState && document.readyState === "complete") {
-    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
-  }
-}
-</script>
-
-
-
-
-
-
-
-
-
-<style type = "text/css">
-.main-container {
-  max-width: 940px;
-  margin-left: auto;
-  margin-right: auto;
-}
-img {
-  max-width:100%;
-}
-.tabbed-pane {
-  padding-top: 12px;
-}
-.html-widget {
-  margin-bottom: 20px;
-}
-button.code-folding-btn:focus {
-  outline: none;
-}
-summary {
-  display: list-item;
-}
-details > summary > p:only-child {
-  display: inline;
-}
-pre code {
-  padding: 0;
-}
-</style>
-
-
-<style type="text/css">
-.dropdown-submenu {
-  position: relative;
-}
-.dropdown-submenu>.dropdown-menu {
-  top: 0;
-  left: 100%;
-  margin-top: -6px;
-  margin-left: -1px;
-  border-radius: 0 6px 6px 6px;
-}
-.dropdown-submenu:hover>.dropdown-menu {
-  display: block;
-}
-.dropdown-submenu>a:after {
-  display: block;
-  content: " ";
-  float: right;
-  width: 0;
-  height: 0;
-  border-color: transparent;
-  border-style: solid;
-  border-width: 5px 0 5px 5px;
-  border-left-color: #cccccc;
-  margin-top: 5px;
-  margin-right: -10px;
-}
-.dropdown-submenu:hover>a:after {
-  border-left-color: #adb5bd;
-}
-.dropdown-submenu.pull-left {
-  float: none;
-}
-.dropdown-submenu.pull-left>.dropdown-menu {
-  left: -100%;
-  margin-left: 10px;
-  border-radius: 6px 0 6px 6px;
-}
-</style>
-
-<script type="text/javascript">
-// manage active state of menu based on current page
-$(document).ready(function () {
-  // active menu anchor
-  href = window.location.pathname
-  href = href.substr(href.lastIndexOf('/') + 1)
-  if (href === "")
-    href = "index.html";
-  var menuAnchor = $('a[href="' + href + '"]');
-
-  // mark the anchor link active (and if it's in a dropdown, also mark that active)
-  var dropdown = menuAnchor.closest('li.dropdown');
-  if (window.bootstrap) { // Bootstrap 4+
-    menuAnchor.addClass('active');
-    dropdown.find('> .dropdown-toggle').addClass('active');
-  } else { // Bootstrap 3
-    menuAnchor.parent().addClass('active');
-    dropdown.addClass('active');
-  }
-
-  // Navbar adjustments
-  var navHeight = $(".navbar").first().height() + 15;
-  var style = document.createElement('style');
-  var pt = "padding-top: " + navHeight + "px; ";
-  var mt = "margin-top: -" + navHeight + "px; ";
-  var css = "";
-  // offset scroll position for anchor links (for fixed navbar)
-  for (var i = 1; i <= 6; i++) {
-    css += ".section h" + i + "{ " + pt + mt + "}\n";
-  }
-  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
-  document.head.appendChild(style);
-});
-</script>
-
-<!-- tabsets -->
-
-<style type="text/css">
-.tabset-dropdown > .nav-tabs {
-  display: inline-table;
-  max-height: 500px;
-  min-height: 44px;
-  overflow-y: auto;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-}
-
-.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
-  content: "\e259";
-  font-family: 'Glyphicons Halflings';
-  display: inline-block;
-  padding: 10px;
-  border-right: 1px solid #ddd;
-}
-
-.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
-  content: "\e258";
-  font-family: 'Glyphicons Halflings';
-  border: none;
-}
-
-.tabset-dropdown > .nav-tabs > li.active {
-  display: block;
-}
-
-.tabset-dropdown > .nav-tabs > li > a,
-.tabset-dropdown > .nav-tabs > li > a:focus,
-.tabset-dropdown > .nav-tabs > li > a:hover {
-  border: none;
-  display: inline-block;
-  border-radius: 4px;
-  background-color: transparent;
-}
-
-.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
-  display: block;
-  float: none;
-}
-
-.tabset-dropdown > .nav-tabs > li {
-  display: none;
-}
-</style>
-
-<!-- code folding -->
-<style type="text/css">
-.code-folding-btn { margin-bottom: 4px; }
-</style>
-
-
-
-<style type="text/css">
-
-#TOC {
-  margin: 25px 0px 20px 0px;
-}
-@media (max-width: 768px) {
-#TOC {
-  position: relative;
-  width: 100%;
-}
-}
-
-@media print {
-.toc-content {
-  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
-  float: right;
-}
-}
-
-.toc-content {
-  padding-left: 30px;
-  padding-right: 40px;
-}
-
-div.main-container {
-  max-width: 1200px;
-}
-
-div.tocify {
-  width: 20%;
-  max-width: 260px;
-  max-height: 85%;
-}
-
-@media (min-width: 768px) and (max-width: 991px) {
-  div.tocify {
-    width: 25%;
-  }
-}
-
-@media (max-width: 767px) {
-  div.tocify {
-    width: 100%;
-    max-width: none;
-  }
-}
-
-.tocify ul, .tocify li {
-  line-height: 20px;
-}
-
-.tocify-subheader .tocify-item {
-  font-size: 0.90em;
-}
-
-.tocify .list-group-item {
-  border-radius: 0px;
-}
-
-
-</style>
-
-
-
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta content="width=device-width,initial-scale=1" name="viewport">
+<title>Complaint handling | Cold Apartments</title>
+<link href="styles.css" rel="stylesheet">
+<script src="rq3_files/jquery-3.6.0/jquery-3.6.0.min.js"></script><script src="rq3_files/jqueryui-1.13.2/jquery-ui.min.js"></script><link href="rq3_files/tocify-1.9.1/jquery.tocify.css" rel="stylesheet">
+<script src="rq3_files/tocify-1.9.1/jquery.tocify.js"></script><script src="rq3_files/htmlwidgets-1.6.4/htmlwidgets.js"></script><script src="rq3_files/plotly-binding-4.12.1/plotly.js"></script><script src="rq3_files/typedarray-0.1/typedarray.min.js"></script><link href="rq3_files/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet">
+<script src="rq3_files/crosstalk-1.2.2/js/crosstalk.min.js"></script><link href="rq3_files/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet">
+<script src="rq3_files/plotly-main-2.25.2/plotly-latest.min.js"></script><link href="rq3_files/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
+<link href="rq3_files/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 </head>
-
-<body>
-
-
-<div class="container-fluid main-container">
-
-
-<!-- setup 3col/9col grid for toc_float and main content  -->
-<div class="row">
-<div class="col-xs-12 col-sm-4 col-md-3">
-<div id="TOC" class="tocify">
+<body class="rq3-page">
+<a class="skip-link" href="#main-content">Skip to content</a><header class="mast"><div class="wrap">
+<div class="brandline">
+<a class="brand" href="index.html">Cold Apartments<span>NYC HOUSING &amp; PUBLIC HEALTH</span></a><span class="institution">COLUMBIA UNIVERSITY<br> P8105 · FALL 2026</span>
 </div>
-</div>
-
-<div class="toc-content col-xs-12 col-sm-8 col-md-9">
-
-
-
-
-<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
-  <div class="container">
-    <div class="navbar-header">
-      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
-        <span class="icon-bar"></span>
-        <span class="icon-bar"></span>
-        <span class="icon-bar"></span>
-      </button>
-      <a class="navbar-brand" href="index.html">Cold Apartments</a>
-    </div>
-    <div id="navbar" class="navbar-collapse collapse">
-      <ul class="nav navbar-nav">
-        <li>
-  <a href="index.html">Home</a>
-</li>
-<li>
-  <a href="rq1.html">Temperature &amp; Complaints</a>
-</li>
-<li>
-  <a href="rq2.html">Neighborhood Inequality</a>
-</li>
-<li>
-  <a href="rq3.html">Complaint Handling</a>
-</li>
-<li>
-  <a href="dashboard.html">Dashboard</a>
-</li>
-<li>
-  <a href="report.html">Report</a>
-</li>
-<li>
-  <a href="about.html">About</a>
-</li>
-      </ul>
-      <ul class="nav navbar-nav navbar-right">
-        <li>
-  <a href="https://github.com/KrisePeng/P8105_Final_Project">
-    <span class="fa fa-github fa-lg"></span>
-     
-  </a>
-</li>
-      </ul>
-    </div><!--/.nav-collapse -->
-  </div><!--/.container -->
-</div><!--/.navbar -->
-
-<div id="header">
-
-<div class="btn-group pull-right float-right">
-<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
-<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
-<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
-<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
-</ul>
-</div>
-
-
-
-<h1 class="title toc-ignore">Are Heat Complaints Handled Differently in
+<nav><a class="" href="index.html">Home</a><a href="methods.html">Data &amp; Methods</a><details class="research-menu"><summary class="active">Research ▾</summary><div class="submenu">
+<a href="rq1.html">01 · Temperature &amp; Complaints</a><a href="rq2.html">02 · Neighborhood Inequality</a><a aria-current="page" class="active" href="rq3.html">03 · Complaint Handling</a>
+</div></details><a href="dashboard.html">Dashboard</a><a href="report.html">Report</a><a href="about.html">About</a></nav>
+</div></header><main class="wrap" id="main-content"><div class="articlehead">
+<div class="eyebrow">RESEARCH / 03</div>
+<h1>Are Heat Complaints Handled Differently in
 Lower-Income Neighborhoods?</h1>
-
 </div>
-
-
-<style type="text/css">
-/* Styles for this page only */
-h2 { color: #1f3a5f; margin-top: 2.2em; padding-bottom: 6px; border-bottom: 1px solid #e3e8ef; }
-h3 { color: #2d4a6b; margin-top: 1.6em; }
-.question { background: #f5f7fa; border-left: 4px solid #1f3a5f; padding: 14px 18px; margin: 18px 0; font-size: 1.1em; }
-.question p { margin: 0; }
-
-/* Key numbers: 4 across on wide screens, 2 on tablets, 1 on phones */
-.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0 24px; }
-.kpi { background: #f5f7fa; border-top: 3px solid #1f3a5f; padding: 12px 14px; border-radius: 4px; }
-.kpi p { margin: 0; }
-.kpi-value { display: block; font-size: 1.55em; font-weight: 700; color: #1f3a5f; line-height: 1.2; white-space: nowrap; }
-.kpi-label { display: block; font-size: 0.85em; color: #4a5568; margin-top: 4px; line-height: 1.35; white-space: normal; }
-
-/* Sample flow */
-.flow { margin: 12px 0 22px; }
-.step { background: #f5f7fa; border-left: 4px solid #1f3a5f; padding: 7px 14px; border-radius: 3px; }
-.step p { display: flex; align-items: baseline; gap: 16px; margin: 0; }
-.step-value { flex: 0 0 105px; font-weight: 700; color: #1f3a5f; }
-.step-label { color: #333; }
-.drop { color: #8a94a3; font-size: 0.86em; padding: 2px 0 2px 24px; }
-.drop p { margin: 0; }
-
-/* Figure titles and notes */
-.fig-title { font-weight: 700; color: #1f3a5f; margin: 22px 0 4px; }
-.fig-title p, .note p { margin: 0; }
-.note { color: #5f6b7a; font-size: 0.88em; margin: 2px 0 16px; }
-
-.limitations { background: #fafbfc; border: 1px solid #e3e8ef; border-radius: 4px; padding: 8px 20px; }
-.table { font-size: 0.92em; }
-caption { color: #4a5568; font-size: 0.92em; text-align: left; }
-.nav-tabs { margin-bottom: 10px; }
-
-@media (max-width: 991px) {
-  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 600px) {
-  .kpi-grid { grid-template-columns: 1fr; }
-  .step p { flex-direction: column; gap: 2px; }
-  .step-value { flex: none; }
-}
-</style>
+<div aria-label="Research directions" class="research-tabs">
+<a href="rq1.html"><small>RESEARCH / 01</small>Temperature &amp; Complaints</a><a href="rq2.html"><small>RESEARCH / 02</small>Neighborhood Inequality</a><a aria-current="page" class="active" href="rq3.html"><small>RESEARCH / 03</small>Complaint Handling</a>
+</div>
+<div class="layout">
+<aside class="toc"><div class="sectionlabel">On this page</div>
+<a href="#introduction">Introduction</a><a href="#data">Data</a><a href="#descriptive-statistics">Descriptive statistics</a><a href="#were-complaints-actually-resolved">Were complaints actually resolved?</a><a href="#regression-models">Regression models</a><a href="#discussion">Discussion</a><a href="#limitations">Limitations</a></aside><article class="article"><div class="page-tools">
+<button data-code="open" type="button">Expand code</button><button data-code="close" type="button">Collapse code</button>
+</div>
 <div id="introduction" class="section level2">
 <h2>Introduction</h2>
 <p>When a tenant calls 311 about a cold apartment, the complaint goes to
@@ -450,36 +58,40 @@ complaints, 2020-21 to 2025-26</span></p>
 complaints come from the lowest-income neighborhoods (Q1)</span></p>
 </div>
 <div class="kpi">
-<p><span class="kpi-value">1.70 vs 2.00</span> <span
-class="kpi-label">median days to close, Q1 vs Q5</span></p>
+<p><span class="kpi-value">1.70 vs 2.00</span> <span class="kpi-label">median days to close, Q1 vs Q5</span></p>
 </div>
 <div class="kpi">
-<p><span class="kpi-value">66% vs 59%</span> <span
-class="kpi-label">adjusted share renewed within 14 days, Q1 vs
+<p><span class="kpi-value">66% vs 59%</span> <span class="kpi-label">adjusted share renewed within 14 days, Q1 vs
 Q5</span></p>
 </div>
 </div>
 <p><strong>Key findings</strong></p>
 <ul>
-<li><strong>Lower-income neighborhoods file far more
+<li>
+<strong>Lower-income neighborhoods file far more
 complaints.</strong> Q1 files 45.6% of all heat complaints and, per
 renter household, about 3.3 times as many as Q5.</li>
-<li><strong>Their complaints close faster, not slower.</strong> The
+<li>
+<strong>Their complaints close faster, not slower.</strong> The
 median closure time is 1.70 days in Q1 and 2.00 days in Q5; 81% and 74%
 close within three days.</li>
-<li><strong>Building size explains most of the difference.</strong>
+<li>
+<strong>Building size explains most of the difference.</strong>
 After accounting for building size and other complaint characteristics,
 Q1’s shorter closure time falls from 17% to 3%.</li>
-<li><strong>Closure type differs little once buildings are
+<li>
+<strong>Closure type differs little once buildings are
 compared.</strong> For otherwise similar complaints, Q1 and Q5 differ by
 -1.8 percentage points in no-access closures and +0.6 in
 violations.</li>
-<li><strong>But complaints are renewed more often in lower-income
+<li>
+<strong>But complaints are renewed more often in lower-income
 neighborhoods.</strong> Within 14 days after a complaint closed, another
 heat complaint came from the same building for 70.2% of Q1 complaints
 and 53.5% of Q5 complaints (adjusted: 66.4% vs 58.7%). Faster closure in
 lower-income neighborhoods does not mean fewer recurring problems.</li>
-<li><strong>Violations are rare everywhere.</strong> Only 4% to 5% of
+<li>
+<strong>Violations are rare everywhere.</strong> Only 4% to 5% of
 complaints in any income group end with a violation.</li>
 </ul>
 </div>
@@ -488,21 +100,21 @@ complaints in any income group end with a violation.</li>
 <div id="sources" class="section level3">
 <h3>Sources</h3>
 <p>We combined three datasets, each at a different level.</p>
-<pre class="r"><code>tibble(
-  Dataset = c(&quot;NYC 311 Service Requests&quot;, &quot;American Community Survey, 2020-2024 5-year&quot;, &quot;NYC PLUTO&quot;),
-  Unit = c(&quot;Complaint&quot;, &quot;ZIP Code Tabulation Area (ZCTA)&quot;, &quot;Tax lot (building)&quot;),
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>tibble(
+  Dataset = c("NYC 311 Service Requests", "American Community Survey, 2020-2024 5-year", "NYC PLUTO"),
+  Unit = c("Complaint", "ZIP Code Tabulation Area (ZCTA)", "Tax lot (building)"),
   `Variables used` = c(
-    &quot;Created and closed dates, closing message, scope, problem, ZIP code, BBL, borough, channel&quot;,
-    &quot;Median household income, poverty rate, renter households&quot;,
-    &quot;Residential units, year built&quot;),
-  `Linked by` = c(&quot;—&quot;, &quot;ZIP code&quot;, &quot;BBL&quot;)) |&gt;
-  knitr::kable()</code></pre>
+    "Created and closed dates, closing message, scope, problem, ZIP code, BBL, borough, channel",
+    "Median household income, poverty rate, renter households",
+    "Residential units, year built"),
+  `Linked by` = c("—", "ZIP code", "BBL")) |&gt;
+  knitr::kable()</code></pre></details>
 <table>
 <colgroup>
-<col width="24%" />
-<col width="18%" />
-<col width="51%" />
-<col width="5%" />
+<col width="24%">
+<col width="18%">
+<col width="51%">
+<col width="5%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -539,22 +151,27 @@ households</td>
 <div id="cleaning" class="section level3">
 <h3>Cleaning</h3>
 <ul>
-<li><strong>Time period:</strong> all HEAT/HOT WATER requests created
+<li>
+<strong>Time period:</strong> all HEAT/HOT WATER requests created
 during the six heating seasons from 2020-21 to 2025-26. Each season runs
 from October 1 to May 31, the period covered by the city’s heat
 law.</li>
-<li><strong>Consistent spelling:</strong> the complaint type appears as
+<li>
+<strong>Consistent spelling:</strong> the complaint type appears as
 both “HEAT/HOT WATER” and “Heat/Hot Water”, so it was matched regardless
 of case; complaint scope and problem type were converted to upper
 case.</li>
-<li><strong>Records removed:</strong> three records outside the heat law
+<li>
+<strong>Records removed:</strong> three records outside the heat law
 (two “heat on in summer” complaints and one water-supply
 complaint).</li>
-<li><strong>Closure time:</strong> hours between the date a complaint
+<li>
+<strong>Closure time:</strong> hours between the date a complaint
 was created and the date it was closed. Open complaints and negative
 closure times (data entry errors, all in 2023-24) are excluded from the
 closure-time analysis; zero and very long closure times are kept.</li>
-<li><strong>Closure type:</strong> HPD’s 31 distinct closing messages
+<li>
+<strong>Closure type:</strong> HPD’s 31 distinct closing messages
 were grouped into ten closure types (see the <em>Closure types</em> tab
 below).</li>
 </ul>
@@ -562,20 +179,20 @@ below).</li>
 <h4 class="tabset">Cleaning details</h4>
 <div id="closure-time-status" class="section level5">
 <h5>Closure time status</h5>
-<pre class="r"><code>rq3_df |&gt;
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>rq3_df |&gt;
   mutate(
     flag = case_when(
-      flag == &quot;ok&quot;          ~ &quot;Valid closure time&quot;,
-      flag == &quot;open&quot;        ~ &quot;Still open (no closed date)&quot;,
-      flag == &quot;negative&quot;    ~ &quot;Closed before created (error)&quot;,
-      flag == &quot;zero&quot;        ~ &quot;Closed in 0 hours&quot;,
-      flag == &quot;over 1 year&quot; ~ &quot;Closed after more than a year&quot;)) |&gt;
+      flag == "ok"          ~ "Valid closure time",
+      flag == "open"        ~ "Still open (no closed date)",
+      flag == "negative"    ~ "Closed before created (error)",
+      flag == "zero"        ~ "Closed in 0 hours",
+      flag == "over 1 year" ~ "Closed after more than a year")) |&gt;
   count(flag, sort = TRUE) |&gt;
   mutate(
     Share = pct(n / sum(n), 0.01),
     n = num(n)) |&gt;
   rename(`Closure time` = flag, Complaints = n) |&gt;
-  knitr::kable(align = &quot;lrr&quot;, caption = &quot;Closure time status, all cleaned complaints&quot;)</code></pre>
+  knitr::kable(align = "lrr", caption = "Closure time status, all cleaned complaints")</code></pre></details>
 <table>
 <caption>Closure time status, all cleaned complaints</caption>
 <thead>
@@ -622,41 +239,41 @@ them by key phrases into the types below; every message falls into
 exactly one group. The no-violation rule is applied before the violation
 rule, because “No violations were issued” also contains “violations were
 issued”.</p>
-<pre class="r"><code>type_labels = tibble(
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>type_labels = tibble(
   res_cat = c(
-    &quot;restored&quot;, &quot;duplicate&quot;, &quot;no_access&quot;, &quot;inspection_unclear&quot;, &quot;no_violation&quot;,
-    &quot;violation&quot;, &quot;still_open&quot;, &quot;heat_not_required&quot;, &quot;missing&quot;, &quot;admin_closed&quot;),
+    "restored", "duplicate", "no_access", "inspection_unclear", "no_violation",
+    "violation", "still_open", "heat_not_required", "missing", "admin_closed"),
   `Closure type` = c(
-    &quot;Restored&quot;, &quot;Duplicate&quot;, &quot;No access&quot;, &quot;Inspection, result not stated&quot;,
-    &quot;Inspected, no violation&quot;, &quot;Violation issued&quot;, &quot;Still open&quot;,
-    &quot;Heat not required&quot;, &quot;Missing&quot;, &quot;Closed administratively&quot;),
+    "Restored", "Duplicate", "No access", "Inspection, result not stated",
+    "Inspected, no violation", "Violation issued", "Still open",
+    "Heat not required", "Missing", "Closed administratively"),
   Meaning = c(
-    &quot;A tenant or occupant said heat was restored&quot;,
-    &quot;Same building-wide problem already reported and still open&quot;,
-    &quot;Inspector could not get in&quot;,
-    &quot;Message says an inspection was conducted or attempted&quot;,
-    &quot;Inspector found no violation&quot;,
-    &quot;Inspector issued a violation&quot;,
-    &quot;Complaint not yet resolved&quot;,
-    &quot;Outdoor temperature was above the legal threshold&quot;,
-    &quot;No closing message&quot;,
-    &quot;Closed for administrative reasons&quot;))
+    "A tenant or occupant said heat was restored",
+    "Same building-wide problem already reported and still open",
+    "Inspector could not get in",
+    "Message says an inspection was conducted or attempted",
+    "Inspector found no violation",
+    "Inspector issued a violation",
+    "Complaint not yet resolved",
+    "Outdoor temperature was above the legal threshold",
+    "No closing message",
+    "Closed for administrative reasons"))
 
 rq3_df |&gt;
   count(res_cat) |&gt;
   mutate(share = n / sum(n)) |&gt;
-  right_join(type_labels, by = &quot;res_cat&quot;) |&gt;
+  right_join(type_labels, by = "res_cat") |&gt;
   arrange(desc(n)) |&gt;
   mutate(Complaints = num(n), Share = pct(share)) |&gt;
   select(`Closure type`, Meaning, Complaints, Share) |&gt;
-  knitr::kable(align = &quot;llrr&quot;, caption = &quot;Closure types, all cleaned complaints&quot;)</code></pre>
+  knitr::kable(align = "llrr", caption = "Closure types, all cleaned complaints")</code></pre></details>
 <table style="width:100%;">
 <caption>Closure types, all cleaned complaints</caption>
 <colgroup>
-<col width="28%" />
-<col width="55%" />
-<col width="10%" />
-<col width="5%" />
+<col width="28%">
+<col width="55%">
+<col width="10%">
+<col width="5%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -739,19 +356,23 @@ attempted</td>
 <p>Each complaint was linked to its neighborhood by ZIP code and to its
 building by BBL. To keep the datasets consistent:</p>
 <ul>
-<li><strong>Matching keys:</strong> identifiers were read as text so no
+<li>
+<strong>Matching keys:</strong> identifiers were read as text so no
 digits are lost; ZIP codes were cut to five digits, and trailing
 decimals were removed from PLUTO’s BBLs so both sources use the same
 10-digit code.</li>
-<li><strong>No duplicated complaints:</strong> each ZCTA and each tax
+<li>
+<strong>No duplicated complaints:</strong> each ZCTA and each tax
 lot appears once, and the number of complaints was the same before and
 after each join.</li>
-<li><strong>One definition of income groups:</strong> the 178 ZCTAs with
+<li>
+<strong>One definition of income groups:</strong> the 178 ZCTAs with
 median income data and at least 100 renter households were split into
 five equal-sized groups by median household income, from Q1 (lowest) to
 Q5 (highest). Smaller areas, such as parks and airports, give unstable
 estimates.</li>
-<li><strong>Match rates:</strong> 99.98% of complaints were linked to an
+<li>
+<strong>Match rates:</strong> 99.98% of complaints were linked to an
 income group and 98% to a residential building. The rest have no ZIP
 code, a ZIP code outside the city, or a building with no residential
 units in PLUTO.</li>
@@ -759,39 +380,34 @@ units in PLUTO.</li>
 <p>The analysis sample at each step:</p>
 <div class="flow">
 <div class="step">
-<p><span class="step-value">1,484,133</span> <span
-class="step-label">HEAT/HOT WATER complaints, six heating
+<p><span class="step-value">1,484,133</span> <span class="step-label">HEAT/HOT WATER complaints, six heating
 seasons</span></p>
 </div>
 <div class="drop">
 <p>− 3 records outside the heat law</p>
 </div>
 <div class="step">
-<p><span class="step-value">1,484,130</span> <span
-class="step-label">cleaned complaints (descriptive tables of closure
+<p><span class="step-value">1,484,130</span> <span class="step-label">cleaned complaints (descriptive tables of closure
 type)</span></p>
 </div>
 <div class="drop">
 <p>− 293 not linked to an income group</p>
 </div>
 <div class="step">
-<p><span class="step-value">1,483,837</span> <span
-class="step-label">linked to a neighborhood income group</span></p>
+<p><span class="step-value">1,483,837</span> <span class="step-label">linked to a neighborhood income group</span></p>
 </div>
 <div class="drop">
 <p>− 16,406 still open or with an invalid closure time</p>
 </div>
 <div class="step">
-<p><span class="step-value">1,467,431</span> <span
-class="step-label">closed with a valid closure time (closure-time
+<p><span class="step-value">1,467,431</span> <span class="step-label">closed with a valid closure time (closure-time
 analysis)</span></p>
 </div>
 <div class="drop">
 <p>− 27,882 not linked to a residential building</p>
 </div>
 <div class="step">
-<p><span class="step-value">1,439,549</span> <span
-class="step-label">used in the regression models (97.0% of
+<p><span class="step-value">1,439,549</span> <span class="step-label">used in the regression models (97.0% of
 all)</span></p>
 </div>
 </div>
@@ -803,7 +419,7 @@ all)</span></p>
 <h3>Neighborhoods and complaints</h3>
 <p>Each income group contains about a fifth of the neighborhoods but a
 very different share of complaints.</p>
-<pre class="r"><code>rq3_income |&gt;
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>rq3_income |&gt;
   distinct(zip, income_q, median_income, poverty_rate, renter_hh) |&gt;
   group_by(income_q) |&gt;
   summarize(
@@ -813,7 +429,7 @@ very different share of complaints.</p>
     poverty = median(poverty_rate),
     renter_hh = sum(renter_hh)) |&gt;
   mutate(
-    income_range = str_c(scales::dollar(income_low), &quot; – &quot;, scales::dollar(income_high)),
+    income_range = str_c(scales::dollar(income_low), " – ", scales::dollar(income_high)),
     poverty = pct(poverty, 1),
     renter_hh = num(renter_hh)) |&gt;
   select(
@@ -822,16 +438,16 @@ very different share of complaints.</p>
     `Median household income (range)` = income_range,
     `Median poverty rate` = poverty,
     `Renter households` = renter_hh) |&gt;
-  knitr::kable(align = &quot;lrrrr&quot;, caption = &quot;Table 1. Neighborhoods in each income group (one row per ZCTA, summarized)&quot;)</code></pre>
+  knitr::kable(align = "lrrrr", caption = "Table 1. Neighborhoods in each income group (one row per ZCTA, summarized)")</code></pre></details>
 <table>
 <caption>Table 1. Neighborhoods in each income group (one row per ZCTA,
 summarized)</caption>
 <colgroup>
-<col width="14%" />
-<col width="6%" />
-<col width="35%" />
-<col width="22%" />
-<col width="20%" />
+<col width="14%">
+<col width="6%">
+<col width="35%">
+<col width="22%">
+<col width="20%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -880,14 +496,14 @@ summarized)</caption>
 </tr>
 </tbody>
 </table>
-<pre class="r"><code>rq3_income |&gt;
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>rq3_income |&gt;
   group_by(income_q) |&gt;
   summarize(
     complaints = n(),
-    entire_building = mean(descriptor == &quot;ENTIRE BUILDING&quot;),
+    entire_building = mean(descriptor == "ENTIRE BUILDING"),
     median_units = median(unitsres, na.rm = TRUE),
     median_year = median(yearbuilt, na.rm = TRUE)) |&gt;
-  left_join(select(by_income, income_q, share, per_1000), by = &quot;income_q&quot;) |&gt;
+  left_join(select(by_income, income_q, share, per_1000), by = "income_q") |&gt;
   mutate(
     complaints = num(complaints),
     share = pct(share),
@@ -903,18 +519,18 @@ summarized)</caption>
     `Whole-building complaints` = entire_building,
     `Median units in building` = median_units,
     `Median year built` = median_year) |&gt;
-  knitr::kable(align = &quot;lrrrrrr&quot;, caption = &quot;Table 2. Complaints and buildings by income group (all linked complaints; building columns use complaints matched to PLUTO)&quot;)</code></pre>
+  knitr::kable(align = "lrrrrrr", caption = "Table 2. Complaints and buildings by income group (all linked complaints; building columns use complaints matched to PLUTO)")</code></pre></details>
 <table>
 <caption>Table 2. Complaints and buildings by income group (all linked
 complaints; building columns use complaints matched to PLUTO)</caption>
 <colgroup>
-<col width="8%" />
-<col width="7%" />
-<col width="8%" />
-<col width="26%" />
-<col width="17%" />
-<col width="17%" />
-<col width="12%" />
+<col width="8%">
+<col width="7%">
+<col width="8%">
+<col width="26%">
+<col width="17%">
+<col width="17%">
+<col width="12%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -979,29 +595,32 @@ complaints; building columns use complaints matched to PLUTO)</caption>
 <p>Figure 1. Complaints per 1,000 renter households per heating
 season</p>
 </div>
-<pre class="r"><code>by_income |&gt;
-  mutate(label = str_c(round(per_1000), &quot;\n(&quot;, pct(share), &quot; of all)&quot;)) |&gt;
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>by_income |&gt;
+  mutate(label = str_c(round(per_1000), "\n(", pct(share), " of all)")) |&gt;
   ggplot(aes(x = income_q, y = per_1000, fill = income_q)) +
   geom_col(width = 0.7, show.legend = FALSE) +
   geom_text(aes(label = label), vjust = -0.25, size = 3.6, lineheight = 0.9) +
   scale_y_continuous(limits = c(0, max(by_income$per_1000) * 1.2)) +
   scale_fill_manual(values = income_colors) +
   labs(
-    x = &quot;Neighborhood income group&quot;,
-    y = &quot;Complaints per 1,000 renter\nhouseholds per season&quot;) +
-  theme(panel.grid.major.x = element_blank())</code></pre>
-<p><img src="rq3_files/figure-html/share-1.png" alt="" width="90%" style="display: block; margin: auto;" /></p>
+    x = "Neighborhood income group",
+    y = "Complaints per 1,000 renter\nhouseholds per season") +
+  theme(panel.grid.major.x = element_blank())</code></pre></details>
+<p><img src="rq3_files/figure-html/share-1.png" alt="" width="90%" style="display: block; margin: auto;"></p>
 <div class="note">
 <p>Labels show the rate and, in parentheses, each group’s share of all
 complaints.</p>
 </div>
 <ul>
-<li><strong>Volume:</strong> Q1 files 45.6% of all complaints, about 7
+<li>
+<strong>Volume:</strong> Q1 files 45.6% of all complaints, about 7
 times as many as Q5.</li>
-<li><strong>Per household:</strong> part of this reflects the larger
+<li>
+<strong>Per household:</strong> part of this reflects the larger
 number of renters in lower-income areas, but per renter household Q1
 still files about 3.3 times as many complaints as Q5.</li>
-<li><strong>Buildings:</strong> Q1 complaints come from much larger
+<li>
+<strong>Buildings:</strong> Q1 complaints come from much larger
 buildings (a median of 47 residential units against 20 in Q5). As shown
 below, building size strongly affects how a complaint is closed.</li>
 </ul>
@@ -1010,7 +629,7 @@ below, building size strongly affects how a complaint is closed.</li>
 <h3>Complaint handling</h3>
 <p>We measure handling in two ways. Closure time uses closed complaints
 only (Table 3); closure type uses all linked complaints (Table 4).</p>
-<pre class="r"><code>rq3_closed |&gt;
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>rq3_closed |&gt;
   group_by(income_q) |&gt;
   summarize(
     closed = n(),
@@ -1021,7 +640,7 @@ only (Table 3); closure type uses all linked complaints (Table 4).</p>
   mutate(
     closed = num(closed),
     median_days = dec(median_days),
-    iqr = str_c(dec(q1_days), &quot; – &quot;, dec(q3_days)),
+    iqr = str_c(dec(q1_days), " – ", dec(q3_days)),
     within_3d = pct(within_3d)) |&gt;
   select(
     `Income group` = income_q,
@@ -1029,16 +648,16 @@ only (Table 3); closure type uses all linked complaints (Table 4).</p>
     `Median days` = median_days,
     `IQR (days)` = iqr,
     `Closed within 3 days` = within_3d) |&gt;
-  knitr::kable(align = &quot;lrrrr&quot;, caption = &quot;Table 3. Closure time by income group (closed complaints with a valid closure time)&quot;)</code></pre>
+  knitr::kable(align = "lrrrr", caption = "Table 3. Closure time by income group (closed complaints with a valid closure time)")</code></pre></details>
 <table>
 <caption>Table 3. Closure time by income group (closed complaints with a
 valid closure time)</caption>
 <colgroup>
-<col width="17%" />
-<col width="23%" />
-<col width="15%" />
-<col width="15%" />
-<col width="27%" />
+<col width="17%">
+<col width="23%">
+<col width="15%">
+<col width="15%">
+<col width="27%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -1087,14 +706,14 @@ valid closure time)</caption>
 </tr>
 </tbody>
 </table>
-<pre class="r"><code>rq3_income |&gt;
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>rq3_income |&gt;
   group_by(income_q) |&gt;
   summarize(
-    restored = mean(res_cat == &quot;restored&quot;),
-    duplicate = mean(res_cat == &quot;duplicate&quot;),
-    no_access = mean(res_cat == &quot;no_access&quot;),
-    violation = mean(res_cat == &quot;violation&quot;),
-    open = mean(flag == &quot;open&quot;)) |&gt;
+    restored = mean(res_cat == "restored"),
+    duplicate = mean(res_cat == "duplicate"),
+    no_access = mean(res_cat == "no_access"),
+    violation = mean(res_cat == "violation"),
+    open = mean(flag == "open")) |&gt;
   mutate(across(c(restored, duplicate, no_access, violation, open), pct)) |&gt;
   select(
     `Income group` = income_q,
@@ -1103,17 +722,17 @@ valid closure time)</caption>
     `No access` = no_access,
     `Violation issued` = violation,
     `Still open` = open) |&gt;
-  knitr::kable(align = &quot;lrrrrr&quot;, caption = &quot;Table 4. Share of complaints by closure type (all linked complaints)&quot;)</code></pre>
+  knitr::kable(align = "lrrrrr", caption = "Table 4. Share of complaints by closure type (all linked complaints)")</code></pre></details>
 <table>
 <caption>Table 4. Share of complaints by closure type (all linked
 complaints)</caption>
 <colgroup>
-<col width="18%" />
-<col width="12%" />
-<col width="14%" />
-<col width="14%" />
-<col width="24%" />
-<col width="15%" />
+<col width="18%">
+<col width="12%">
+<col width="14%">
+<col width="14%">
+<col width="24%">
+<col width="15%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -1172,29 +791,31 @@ complaints)</caption>
 <p>Figure 2. Median days to close a complaint, by season and income
 group (interactive)</p>
 </div>
-<pre class="r"><code>season_plot =
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>season_plot =
   rq3_closed |&gt;
   group_by(season, income_q) |&gt;
-  summarize(median_days = median(days), n = n(), .groups = &quot;drop&quot;) |&gt;
-  mutate(text = str_c(income_q, &quot;&lt;br&gt;&quot;, season, &quot;&lt;br&gt;Median: &quot;,
-                      dec(median_days), &quot; days&lt;br&gt;Closed complaints: &quot;, num(n))) |&gt;
+  summarize(median_days = median(days), n = n(), .groups = "drop") |&gt;
+  mutate(text = str_c(income_q, "&lt;br&gt;", season, "&lt;br&gt;Median: ",
+                      dec(median_days), " days&lt;br&gt;Closed complaints: ", num(n))) |&gt;
   ggplot(aes(x = season, y = median_days, color = income_q, group = income_q, text = text)) +
   geom_line(linewidth = 0.9) +
   geom_point(size = 2) +
   scale_color_manual(values = income_colors) +
-  labs(x = NULL, y = &quot;Median days to closure&quot;, color = NULL)
+  labs(x = NULL, y = "Median days to closure", color = NULL)
 
-ggplotly(season_plot, tooltip = &quot;text&quot;, height = 430) |&gt;
+ggplotly(season_plot, tooltip = "text", height = 430) |&gt;
   layout(
-    legend = list(orientation = &quot;h&quot;, x = 0, y = -0.18),
-    margin = list(l = 60, r = 20, t = 10, b = 70))</code></pre>
-<div id="htmlwidget-a7666afb2fc8572bc9c0" style="width:90%;height:430px;" class="plotly html-widget"></div>
-<script type="application/json" data-for="htmlwidget-a7666afb2fc8572bc9c0">{"x":{"data":[{"x":[1,2,3,4,5,6],"y":[2.0717476851851853,1.7859490740740742,1.7736284722222222,1.4035532407407407,1.666585648148148,1.6479398148148148],"text":["Q1 (lowest)<br>2020-21<br>Median: 2.07 days<br>Closed complaints: 81,649","Q1 (lowest)<br>2021-22<br>Median: 1.79 days<br>Closed complaints: 102,891","Q1 (lowest)<br>2022-23<br>Median: 1.77 days<br>Closed complaints: 104,536","Q1 (lowest)<br>2023-24<br>Median: 1.40 days<br>Closed complaints: 105,871","Q1 (lowest)<br>2024-25<br>Median: 1.67 days<br>Closed complaints: 124,322","Q1 (lowest)<br>2025-26<br>Median: 1.65 days<br>Closed complaints: 147,922"],"type":"scatter","mode":"lines+markers","line":{"width":3.4015748031496069,"color":"rgba(68,1,84,1)","dash":"solid"},"hoveron":"points","name":"Q1 (lowest)","legendgroup":"Q1 (lowest)","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(68,1,84,1)","opacity":1,"size":7.559055118110237,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(68,1,84,1)"}},"frame":null},{"x":[1,2,3,4,5,6],"y":[2.1842708333333332,2.0633333333333335,1.8827893518518517,1.4655613425925926,1.7511111111111111,1.7507407407407409],"text":["Q2<br>2020-21<br>Median: 2.18 days<br>Closed complaints: 49,769","Q2<br>2021-22<br>Median: 2.06 days<br>Closed complaints: 59,716","Q2<br>2022-23<br>Median: 1.88 days<br>Closed complaints: 58,285","Q2<br>2023-24<br>Median: 1.47 days<br>Closed complaints: 63,182","Q2<br>2024-25<br>Median: 1.75 days<br>Closed complaints: 76,977","Q2<br>2025-26<br>Median: 1.75 days<br>Closed complaints: 92,430"],"type":"scatter","mode":"lines+markers","line":{"width":3.4015748031496069,"color":"rgba(63,71,136,1)","dash":"solid"},"hoveron":"points","name":"Q2","legendgroup":"Q2","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(63,71,136,1)","opacity":1,"size":7.559055118110237,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(63,71,136,1)"}},"frame":null},{"x":[1,2,3,4,5,6],"y":[2.2636458333333334,2.0359606481481478,1.8521874999999999,1.4073148148148149,1.7864467592592594,1.8837789351851852],"text":["Q3<br>2020-21<br>Median: 2.26 days<br>Closed complaints: 23,841","Q3<br>2021-22<br>Median: 2.04 days<br>Closed complaints: 29,430","Q3<br>2022-23<br>Median: 1.85 days<br>Closed complaints: 31,118","Q3<br>2023-24<br>Median: 1.41 days<br>Closed complaints: 33,349","Q3<br>2024-25<br>Median: 1.79 days<br>Closed complaints: 37,383","Q3<br>2025-26<br>Median: 1.88 days<br>Closed complaints: 43,156"],"type":"scatter","mode":"lines+markers","line":{"width":3.4015748031496069,"color":"rgba(39,126,142,1)","dash":"solid"},"hoveron":"points","name":"Q3","legendgroup":"Q3","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(39,126,142,1)","opacity":1,"size":7.559055118110237,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(39,126,142,1)"}},"frame":null},{"x":[1,2,3,4,5,6],"y":[2.343321759259259,2.114236111111111,1.9413020833333332,1.5208217592592594,1.8506597222222221,1.9896296296296294],"text":["Q4<br>2020-21<br>Median: 2.34 days<br>Closed complaints: 11,991","Q4<br>2021-22<br>Median: 2.11 days<br>Closed complaints: 15,765","Q4<br>2022-23<br>Median: 1.94 days<br>Closed complaints: 15,728","Q4<br>2023-24<br>Median: 1.52 days<br>Closed complaints: 16,599","Q4<br>2024-25<br>Median: 1.85 days<br>Closed complaints: 18,607","Q4<br>2025-26<br>Median: 1.99 days<br>Closed complaints: 22,441"],"type":"scatter","mode":"lines+markers","line":{"width":3.4015748031496069,"color":"rgba(44,177,126,1)","dash":"solid"},"hoveron":"points","name":"Q4","legendgroup":"Q4","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(44,177,126,1)","opacity":1,"size":7.559055118110237,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(44,177,126,1)"}},"frame":null},{"x":[1,2,3,4,5,6],"y":[2.1551273148148149,2.2301331018518518,2.0818113425925926,1.6980844907407406,2.0444444444444443,1.9415046296296297],"text":["Q5 (highest)<br>2020-21<br>Median: 2.16 days<br>Closed complaints: 10,948","Q5 (highest)<br>2021-22<br>Median: 2.23 days<br>Closed complaints: 14,608","Q5 (highest)<br>2022-23<br>Median: 2.08 days<br>Closed complaints: 15,282","Q5 (highest)<br>2023-24<br>Median: 1.70 days<br>Closed complaints: 16,132","Q5 (highest)<br>2024-25<br>Median: 2.04 days<br>Closed complaints: 18,854","Q5 (highest)<br>2025-26<br>Median: 1.94 days<br>Closed complaints: 24,649"],"type":"scatter","mode":"lines+markers","line":{"width":3.4015748031496069,"color":"rgba(155,217,60,1)","dash":"solid"},"hoveron":"points","name":"Q5 (highest)","legendgroup":"Q5 (highest)","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(155,217,60,1)","opacity":1,"size":7.559055118110237,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(155,217,60,1)"}},"frame":null}],"layout":{"margin":{"t":10,"r":20,"b":70,"l":60},"paper_bgcolor":"rgba(255,255,255,1)","font":{"color":"rgba(0,0,0,1)","family":"","size":17.268576172685766},"xaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[0.40000000000000002,6.5999999999999996],"tickmode":"array","ticktext":["2020-21","2021-22","2022-23","2023-24","2024-25","2025-26"],"tickvals":[1,2,3,3.9999999999999996,5,6],"categoryorder":"array","categoryarray":["2020-21","2021-22","2022-23","2023-24","2024-25","2025-26"],"nticks":null,"ticks":"","tickcolor":null,"ticklen":4.3171440431714414,"tickwidth":0,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"","size":13.814860938148611},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0.78493528057662576,"zeroline":false,"anchor":"y","title":{"text":"","font":{"color":"rgba(64,64,64,1)","family":"","size":17.268576172685766}},"hoverformat":".2f"},"yaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[1.3565648148148148,2.3903101851851849],"tickmode":"array","ticktext":["1.4","1.6","1.8","2.0","2.2"],"tickvals":[1.4000000000000001,1.6000000000000001,1.8000000000000003,2,2.2000000000000002],"categoryorder":"array","categoryarray":["1.4","1.6","1.8","2.0","2.2"],"nticks":null,"ticks":"","tickcolor":null,"ticklen":4.3171440431714423,"tickwidth":0,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"","size":13.814860938148612},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0.78493528057662576,"zeroline":false,"anchor":"x","title":{"text":"Median days to closure","font":{"color":"rgba(64,64,64,1)","family":"","size":17.268576172685766}},"hoverformat":".2f"},"shapes":[],"showlegend":true,"legend":{"bgcolor":null,"bordercolor":null,"borderwidth":0,"font":{"color":"rgba(0,0,0,1)","family":"","size":13.814860938148611},"orientation":"h","x":0,"y":-0.17999999999999999,"xanchor":"center","yanchor":"top","title":{"text":"","font":{"color":"rgba(0,0,0,1)","family":"","size":17.268576172685766}}},"hovermode":"closest","height":430,"barmode":"relative"},"config":{"doubleClick":"reset","modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"source":"A","attrs":{"7bc434d81eb0":{"x":{},"y":{},"colour":{},"text":{},"type":"scatter"},"7bc472c24e32":{"x":{},"y":{},"colour":{},"text":{}}},"cur_data":"7bc434d81eb0","visdat":{"7bc434d81eb0":["function (y) ","x"],"7bc472c24e32":["function (y) ","x"]},"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+    legend = list(orientation = "h", x = 0, y = -0.18),
+    margin = list(l = 60, r = 20, t = 10, b = 70))</code></pre></details>
+<div id="htmlwidget-86d00873f6735fe033f6" style="width:90%;height:430px;" class="plotly html-widget"></div>
+<script type="application/json" data-for="htmlwidget-86d00873f6735fe033f6">{"x":{"data":[{"x":[1,2,3,4,5,6],"y":[2.0717476851851853,1.7859490740740742,1.7736284722222222,1.4035532407407407,1.666585648148148,1.6479398148148148],"text":["Q1 (lowest)<br>2020-21<br>Median: 2.07 days<br>Closed complaints: 81,649","Q1 (lowest)<br>2021-22<br>Median: 1.79 days<br>Closed complaints: 102,891","Q1 (lowest)<br>2022-23<br>Median: 1.77 days<br>Closed complaints: 104,536","Q1 (lowest)<br>2023-24<br>Median: 1.40 days<br>Closed complaints: 105,871","Q1 (lowest)<br>2024-25<br>Median: 1.67 days<br>Closed complaints: 124,322","Q1 (lowest)<br>2025-26<br>Median: 1.65 days<br>Closed complaints: 147,922"],"type":"scatter","mode":"lines+markers","line":{"width":3.4015748031496069,"color":"rgba(68,1,84,1)","dash":"solid"},"hoveron":"points","name":"Q1 (lowest)","legendgroup":"Q1 (lowest)","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(68,1,84,1)","opacity":1,"size":7.559055118110237,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(68,1,84,1)"}},"frame":null},{"x":[1,2,3,4,5,6],"y":[2.1842708333333332,2.0633333333333335,1.8827893518518517,1.4655613425925926,1.7511111111111111,1.7507407407407409],"text":["Q2<br>2020-21<br>Median: 2.18 days<br>Closed complaints: 49,769","Q2<br>2021-22<br>Median: 2.06 days<br>Closed complaints: 59,716","Q2<br>2022-23<br>Median: 1.88 days<br>Closed complaints: 58,285","Q2<br>2023-24<br>Median: 1.47 days<br>Closed complaints: 63,182","Q2<br>2024-25<br>Median: 1.75 days<br>Closed complaints: 76,977","Q2<br>2025-26<br>Median: 1.75 days<br>Closed complaints: 92,430"],"type":"scatter","mode":"lines+markers","line":{"width":3.4015748031496069,"color":"rgba(63,71,136,1)","dash":"solid"},"hoveron":"points","name":"Q2","legendgroup":"Q2","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(63,71,136,1)","opacity":1,"size":7.559055118110237,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(63,71,136,1)"}},"frame":null},{"x":[1,2,3,4,5,6],"y":[2.2636458333333334,2.0359606481481478,1.8521874999999999,1.4073148148148149,1.7864467592592594,1.8837789351851852],"text":["Q3<br>2020-21<br>Median: 2.26 days<br>Closed complaints: 23,841","Q3<br>2021-22<br>Median: 2.04 days<br>Closed complaints: 29,430","Q3<br>2022-23<br>Median: 1.85 days<br>Closed complaints: 31,118","Q3<br>2023-24<br>Median: 1.41 days<br>Closed complaints: 33,349","Q3<br>2024-25<br>Median: 1.79 days<br>Closed complaints: 37,383","Q3<br>2025-26<br>Median: 1.88 days<br>Closed complaints: 43,156"],"type":"scatter","mode":"lines+markers","line":{"width":3.4015748031496069,"color":"rgba(39,126,142,1)","dash":"solid"},"hoveron":"points","name":"Q3","legendgroup":"Q3","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(39,126,142,1)","opacity":1,"size":7.559055118110237,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(39,126,142,1)"}},"frame":null},{"x":[1,2,3,4,5,6],"y":[2.343321759259259,2.114236111111111,1.9413020833333332,1.5208217592592594,1.8506597222222221,1.9896296296296294],"text":["Q4<br>2020-21<br>Median: 2.34 days<br>Closed complaints: 11,991","Q4<br>2021-22<br>Median: 2.11 days<br>Closed complaints: 15,765","Q4<br>2022-23<br>Median: 1.94 days<br>Closed complaints: 15,728","Q4<br>2023-24<br>Median: 1.52 days<br>Closed complaints: 16,599","Q4<br>2024-25<br>Median: 1.85 days<br>Closed complaints: 18,607","Q4<br>2025-26<br>Median: 1.99 days<br>Closed complaints: 22,441"],"type":"scatter","mode":"lines+markers","line":{"width":3.4015748031496069,"color":"rgba(44,177,126,1)","dash":"solid"},"hoveron":"points","name":"Q4","legendgroup":"Q4","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(44,177,126,1)","opacity":1,"size":7.559055118110237,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(44,177,126,1)"}},"frame":null},{"x":[1,2,3,4,5,6],"y":[2.1551273148148149,2.2301331018518518,2.0818113425925926,1.6980844907407406,2.0444444444444443,1.9415046296296297],"text":["Q5 (highest)<br>2020-21<br>Median: 2.16 days<br>Closed complaints: 10,948","Q5 (highest)<br>2021-22<br>Median: 2.23 days<br>Closed complaints: 14,608","Q5 (highest)<br>2022-23<br>Median: 2.08 days<br>Closed complaints: 15,282","Q5 (highest)<br>2023-24<br>Median: 1.70 days<br>Closed complaints: 16,132","Q5 (highest)<br>2024-25<br>Median: 2.04 days<br>Closed complaints: 18,854","Q5 (highest)<br>2025-26<br>Median: 1.94 days<br>Closed complaints: 24,649"],"type":"scatter","mode":"lines+markers","line":{"width":3.4015748031496069,"color":"rgba(155,217,60,1)","dash":"solid"},"hoveron":"points","name":"Q5 (highest)","legendgroup":"Q5 (highest)","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","marker":{"autocolorscale":false,"color":"rgba(155,217,60,1)","opacity":1,"size":7.559055118110237,"symbol":"circle","line":{"width":1.8897637795275593,"color":"rgba(155,217,60,1)"}},"frame":null}],"layout":{"margin":{"t":10,"r":20,"b":70,"l":60},"paper_bgcolor":"rgba(255,255,255,1)","font":{"color":"rgba(0,0,0,1)","family":"","size":17.268576172685766},"xaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[0.40000000000000002,6.5999999999999996],"tickmode":"array","ticktext":["2020-21","2021-22","2022-23","2023-24","2024-25","2025-26"],"tickvals":[1,2,3,3.9999999999999996,5,6],"categoryorder":"array","categoryarray":["2020-21","2021-22","2022-23","2023-24","2024-25","2025-26"],"nticks":null,"ticks":"","tickcolor":null,"ticklen":4.3171440431714414,"tickwidth":0,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"","size":13.814860938148611},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0.78493528057662576,"zeroline":false,"anchor":"y","title":{"text":"","font":{"color":"rgba(64,64,64,1)","family":"","size":17.268576172685766}},"hoverformat":".2f"},"yaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[1.3565648148148148,2.3903101851851849],"tickmode":"array","ticktext":["1.4","1.6","1.8","2.0","2.2"],"tickvals":[1.4000000000000001,1.6000000000000001,1.8000000000000003,2,2.2000000000000002],"categoryorder":"array","categoryarray":["1.4","1.6","1.8","2.0","2.2"],"nticks":null,"ticks":"","tickcolor":null,"ticklen":4.3171440431714423,"tickwidth":0,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"","size":13.814860938148612},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(235,235,235,1)","gridwidth":0.78493528057662576,"zeroline":false,"anchor":"x","title":{"text":"Median days to closure","font":{"color":"rgba(64,64,64,1)","family":"","size":17.268576172685766}},"hoverformat":".2f"},"shapes":[],"showlegend":true,"legend":{"bgcolor":null,"bordercolor":null,"borderwidth":0,"font":{"color":"rgba(0,0,0,1)","family":"","size":13.814860938148611},"orientation":"h","x":0,"y":-0.17999999999999999,"xanchor":"center","yanchor":"top","title":{"text":"","font":{"color":"rgba(0,0,0,1)","family":"","size":17.268576172685766}}},"hovermode":"closest","height":430,"barmode":"relative"},"config":{"doubleClick":"reset","modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false},"source":"A","attrs":{"90e06e67339":{"x":{},"y":{},"colour":{},"text":{},"type":"scatter"},"90e04f701f73":{"x":{},"y":{},"colour":{},"text":{}}},"cur_data":"90e06e67339","visdat":{"90e06e67339":["function (y) ","x"],"90e04f701f73":["function (y) ","x"]},"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
 <ul>
-<li><strong>Closure time:</strong> complaints from the lowest-income
+<li>
+<strong>Closure time:</strong> complaints from the lowest-income
 neighborhoods closed fastest, a median of 1.70 days in Q1 against 2.00
 in Q5 (81% and 74% within three days).</li>
-<li><strong>Every season:</strong> the same order holds in all six
+<li>
+<strong>Every season:</strong> the same order holds in all six
 seasons, including the record 2025-26 season. Hover over the plot for
 exact values.</li>
 </ul>
@@ -1202,34 +823,37 @@ exact values.</li>
 <p>Figure 3. How complaints were closed, by neighborhood income
 group</p>
 </div>
-<pre class="r"><code>rq3_income |&gt;
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>rq3_income |&gt;
   count(income_q, res_group) |&gt;
   group_by(income_q) |&gt;
   mutate(pct_value = n / sum(n)) |&gt;
   ungroup() |&gt;
   mutate(
     res_group = factor(res_group, levels = closure_levels, labels = closure_labels),
-    label = if_else(pct_value &gt;= 0.05, pct(pct_value, 1), &quot;&quot;)) |&gt;
+    label = if_else(pct_value &gt;= 0.05, pct(pct_value, 1), "")) |&gt;
   ggplot(aes(x = income_q, y = pct_value, fill = fct_rev(res_group))) +
   geom_col(width = 0.7) +
-  geom_text(aes(label = label), position = position_stack(vjust = 0.5), size = 3.2, color = &quot;white&quot;) +
+  geom_text(aes(label = label), position = position_stack(vjust = 0.5), size = 3.2, color = "white") +
   scale_y_continuous(labels = scales::percent) +
   scale_fill_manual(values = closure_colors, breaks = closure_labels) +
-  labs(x = &quot;Neighborhood income group&quot;, y = &quot;Share of complaints&quot;, fill = NULL) +
+  labs(x = "Neighborhood income group", y = "Share of complaints", fill = NULL) +
   theme(panel.grid.major.x = element_blank()) +
-  guides(fill = guide_legend(nrow = 3))</code></pre>
-<p><img src="rq3_files/figure-html/closure-type-1.png" alt="" width="90%" style="display: block; margin: auto;" /></p>
+  guides(fill = guide_legend(nrow = 3))</code></pre></details>
+<p><img src="rq3_files/figure-html/closure-type-1.png" alt="" width="90%" style="display: block; margin: auto;"></p>
 <div class="note">
 <p>Percentages are shown for closure types with at least 5% of a group’s
 complaints. Other = still open, heat not required, missing, or closed
 administratively.</p>
 </div>
 <ul>
-<li><strong>Violations are rare:</strong> only 4% to 5% of complaints in
+<li>
+<strong>Violations are rare:</strong> only 4% to 5% of complaints in
 any group ended with a violation.</li>
-<li><strong>No access:</strong> less common in lower-income
+<li>
+<strong>No access:</strong> less common in lower-income
 neighborhoods (12.3% in Q1 against 19.4% in Q5).</li>
-<li><strong>Restored:</strong> more common in lower-income neighborhoods
+<li>
+<strong>Restored:</strong> more common in lower-income neighborhoods
 (39.7% in Q1 against 32.5% in Q5).</li>
 </ul>
 </div>
@@ -1240,29 +864,32 @@ each group, and building size matters a great deal.</p>
 <div class="fig-title">
 <p>Figure 4. Share of complaints by closure type and building size</p>
 </div>
-<pre class="r"><code>rq3_income |&gt;
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>rq3_income |&gt;
   filter(!is.na(size)) |&gt;
   group_by(size) |&gt;
   summarize(
-    `No access` = mean(res_cat == &quot;no_access&quot;),
-    Duplicate = mean(res_cat == &quot;duplicate&quot;),
-    `Violation issued` = mean(res_cat == &quot;violation&quot;)) |&gt;
-  pivot_longer(-size, names_to = &quot;closure&quot;, values_to = &quot;pct_value&quot;) |&gt;
+    `No access` = mean(res_cat == "no_access"),
+    Duplicate = mean(res_cat == "duplicate"),
+    `Violation issued` = mean(res_cat == "violation")) |&gt;
+  pivot_longer(-size, names_to = "closure", values_to = "pct_value") |&gt;
   ggplot(aes(x = size, y = pct_value, color = closure, group = closure)) +
   geom_line(linewidth = 1) +
   geom_point(size = 2.5) +
   scale_y_continuous(labels = scales::percent, limits = c(0, NA)) +
   scale_color_manual(values = closure_colors) +
-  labs(x = &quot;Residential units in building&quot;, y = &quot;Share of complaints&quot;, color = NULL)</code></pre>
-<p><img src="rq3_files/figure-html/size-1.png" alt="" width="90%" style="display: block; margin: auto;" /></p>
+  labs(x = "Residential units in building", y = "Share of complaints", color = NULL)</code></pre></details>
+<p><img src="rq3_files/figure-html/size-1.png" alt="" width="90%" style="display: block; margin: auto;"></p>
 <ul>
-<li><strong>Small buildings are hard to inspect:</strong> almost a third
+<li>
+<strong>Small buildings are hard to inspect:</strong> almost a third
 of complaints from buildings with 1-5 units close as “no access”,
 against about 10% in buildings with more than 50 units.</li>
-<li><strong>Large buildings produce duplicates:</strong> one
+<li>
+<strong>Large buildings produce duplicates:</strong> one
 building-wide outage generates many complaints, and later complaints
 about the same outage are often closed as duplicates.</li>
-<li><strong>Why this matters:</strong> higher-income neighborhoods have
+<li>
+<strong>Why this matters:</strong> higher-income neighborhoods have
 smaller buildings, so part of their higher no-access rate may reflect
 building size rather than income. The regression models account for
 this.</li>
@@ -1276,20 +903,23 @@ complaint is not necessarily a fixed apartment. As an indirect measure
 of whether problems came back, we asked how often another heat complaint
 came from the same building soon after a complaint was closed.</p>
 <ul>
-<li><strong>Definition:</strong> a closed complaint is <strong>renewed
+<li>
+<strong>Definition:</strong> a closed complaint is <strong>renewed
 within 14 days</strong> if a new HEAT/HOT WATER complaint was created at
 the same building (BBL) within 14 days after the closing time. We also
 use 7 and 30 days.</li>
-<li><strong>Observation window:</strong> our data cover the heating
+<li>
+<strong>Observation window:</strong> our data cover the heating
 season only, so a complaint is included only if its whole window ends by
 May 31 of its season. For the 14-day window, 17,589 closed complaints
 closed too late in the season were excluded, leaving 1,444,038.</li>
-<li><strong>What it captures:</strong> a renewed complaint can come from
+<li>
+<strong>What it captures:</strong> a renewed complaint can come from
 the same household, another apartment, or a new outage, so it measures
 recurring problems in a building rather than the outcome of one
 complaint.</li>
 </ul>
-<pre class="r"><code>repeat_summary |&gt;
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>repeat_summary |&gt;
   mutate(
     n_14d = num(n_14d),
     across(c(repeat_7d, repeat_14d, repeat_30d), pct)) |&gt;
@@ -1299,17 +929,17 @@ complaint.</li>
     `Renewed within 7 days` = repeat_7d,
     `Within 14 days` = repeat_14d,
     `Within 30 days` = repeat_30d) |&gt;
-  knitr::kable(align = &quot;lrrrr&quot;, caption = &quot;Table 5. Share of closed complaints followed by another complaint from the same building (complaints linked to an income group whose 14-day window ends within the season)&quot;)</code></pre>
+  knitr::kable(align = "lrrrr", caption = "Table 5. Share of closed complaints followed by another complaint from the same building (complaints linked to an income group whose 14-day window ends within the season)")</code></pre></details>
 <table>
 <caption>Table 5. Share of closed complaints followed by another
 complaint from the same building (complaints linked to an income group
 whose 14-day window ends within the season)</caption>
 <colgroup>
-<col width="13%" />
-<col width="34%" />
-<col width="22%" />
-<col width="15%" />
-<col width="15%" />
+<col width="13%">
+<col width="34%">
+<col width="22%">
+<col width="15%">
+<col width="15%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -1362,8 +992,8 @@ whose 14-day window ends within the season)</caption>
 <p>Figure 5. Share renewed within 14 days, by closure type and income
 group</p>
 </div>
-<pre class="r"><code>repeat_by_type |&gt;
-  filter(res_cat %in% c(&quot;restored&quot;, &quot;duplicate&quot;, &quot;no_access&quot;, &quot;inspection_unclear&quot;, &quot;no_violation&quot;, &quot;violation&quot;)) |&gt;
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>repeat_by_type |&gt;
+  filter(res_cat %in% c("restored", "duplicate", "no_access", "inspection_unclear", "no_violation", "violation")) |&gt;
   mutate(
     res_cat = factor(res_cat, levels = closure_levels[1:6], labels = closure_labels[1:6]),
     income_q = factor(income_q, levels = names(income_colors))) |&gt;
@@ -1371,23 +1001,27 @@ group</p>
   geom_point(size = 3) +
   scale_x_continuous(labels = scales::percent, limits = c(0, 1)) +
   scale_color_manual(values = income_colors) +
-  labs(x = &quot;Share renewed within 14 days&quot;, y = NULL, color = NULL)</code></pre>
-<p><img src="rq3_files/figure-html/renewed-type-1.png" alt="" width="90%" style="display: block; margin: auto;" /></p>
+  labs(x = "Share renewed within 14 days", y = NULL, color = NULL)</code></pre></details>
+<p><img src="rq3_files/figure-html/renewed-type-1.png" alt="" width="90%" style="display: block; margin: auto;"></p>
 <div class="note">
 <p>Denominator: closed complaints of each closure type in each income
 group whose 14-day window ends within the season.</p>
 </div>
 <ul>
-<li><strong>Renewed complaints are common</strong> because one
+<li>
+<strong>Renewed complaints are common</strong> because one
 building-wide outage often produces several complaints over a few days,
 especially in large buildings.</li>
-<li><strong>They are more common in lower-income neighborhoods:</strong>
+<li>
+<strong>They are more common in lower-income neighborhoods:</strong>
 70.2% of Q1 complaints were renewed within 14 days, against 53.5% in Q5,
 and the same order holds for the 7-day and 30-day windows.</li>
-<li><strong>The gap appears for every closure type,</strong> including
+<li>
+<strong>The gap appears for every closure type,</strong> including
 complaints closed as restored, so it is not only a result of how
 complaints were closed.</li>
-<li><strong>Closures without an inspection result stand out:</strong>
+<li>
+<strong>Closures without an inspection result stand out:</strong>
 complaints whose message says only that an inspection was conducted or
 attempted, and duplicates, were the most often followed by another
 complaint.</li>
@@ -1401,13 +1035,16 @@ regression models below also adjust for building size.</p>
 characteristics, we fit six models on the 1,439,549 closed complaints
 linked to a residential building:</p>
 <ul>
-<li><strong>Closure time:</strong> a linear model for log(hours to
+<li>
+<strong>Closure time:</strong> a linear model for log(hours to
 closure + 1); exponentiated coefficients are ratios of (hours + 1).</li>
-<li><strong>Closure type:</strong> four logistic models for whether a
+<li>
+<strong>Closure type:</strong> four logistic models for whether a
 complaint closed within three days, was closed as a duplicate, was
 closed for no access, or ended with a violation; exponentiated
 coefficients are odds ratios.</li>
-<li><strong>Renewed complaints:</strong> a logistic model for renewal
+<li>
+<strong>Renewed complaints:</strong> a logistic model for renewal
 within 14 days, using the 1,422,309 complaints whose window ends within
 the season.</li>
 </ul>
@@ -1423,34 +1060,34 @@ problem type, borough, filing channel, and the log of residential units
 <p>Figure 6. Estimates for income groups Q1-Q4 compared with Q5 (highest
 income)</p>
 </div>
-<pre class="r"><code>model_results |&gt;
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>model_results |&gt;
   select(outcome, model, income_q, ratio, low, high) |&gt;
   bind_rows(
     repeat_models |&gt;
-      filter(analysis == &quot;14 days&quot;) |&gt;
-      transmute(outcome = &quot;repeat_14d&quot;, model, income_q, ratio, low, high)) |&gt;
+      filter(analysis == "14 days") |&gt;
+      transmute(outcome = "repeat_14d", model, income_q, ratio, low, high)) |&gt;
   mutate(
-    model = factor(model, levels = c(&quot;Unadjusted&quot;, &quot;Adjusted&quot;)),
-    income_q = fct_rev(factor(income_q, levels = c(&quot;Q1 (lowest)&quot;, &quot;Q2&quot;, &quot;Q3&quot;, &quot;Q4&quot;))),
+    model = factor(model, levels = c("Unadjusted", "Adjusted")),
+    income_q = fct_rev(factor(income_q, levels = c("Q1 (lowest)", "Q2", "Q3", "Q4"))),
     label = case_when(
-      outcome == &quot;log_hours&quot; ~ &quot;Closure time (ratio of hours)&quot;,
-      outcome == &quot;closed_3d&quot; ~ &quot;Closed within 3 days (odds ratio)&quot;,
-      outcome == &quot;duplicate&quot; ~ &quot;Closed as duplicate (odds ratio)&quot;,
-      outcome == &quot;no_access&quot; ~ &quot;Closed as no access (odds ratio)&quot;,
-      outcome == &quot;violation&quot; ~ &quot;Violation issued (odds ratio)&quot;,
-      outcome == &quot;repeat_14d&quot; ~ &quot;Renewed within 14 days (odds ratio)&quot;),
+      outcome == "log_hours" ~ "Closure time (ratio of hours)",
+      outcome == "closed_3d" ~ "Closed within 3 days (odds ratio)",
+      outcome == "duplicate" ~ "Closed as duplicate (odds ratio)",
+      outcome == "no_access" ~ "Closed as no access (odds ratio)",
+      outcome == "violation" ~ "Violation issued (odds ratio)",
+      outcome == "repeat_14d" ~ "Renewed within 14 days (odds ratio)"),
     label = fct_inorder(label)) |&gt;
   ggplot(aes(x = ratio, y = income_q, color = model, shape = model)) +
-  geom_vline(xintercept = 1, linetype = &quot;dashed&quot;, color = &quot;grey50&quot;) +
+  geom_vline(xintercept = 1, linetype = "dashed", color = "grey50") +
   geom_pointrange(aes(xmin = low, xmax = high), position = position_dodge(width = 0.55), size = 0.45) +
-  facet_wrap(~ label, scales = &quot;free_x&quot;, ncol = 2) +
-  scale_color_manual(values = c(Unadjusted = &quot;grey60&quot;, Adjusted = &quot;#1f3a5f&quot;)) +
+  facet_wrap(~ label, scales = "free_x", ncol = 2) +
+  scale_color_manual(values = c(Unadjusted = "grey60", Adjusted = "#1f3a5f")) +
   scale_shape_manual(values = c(Unadjusted = 1, Adjusted = 16)) +
   labs(
-    x = &quot;Estimate with 95% confidence interval (1 = no difference from Q5)&quot;,
+    x = "Estimate with 95% confidence interval (1 = no difference from Q5)",
     y = NULL, color = NULL, shape = NULL) +
-  theme(strip.text = element_text(face = &quot;bold&quot;, hjust = 0), panel.spacing = unit(1.2, &quot;lines&quot;))</code></pre>
-<p><img src="rq3_files/figure-html/models-1.png" alt="" width="90%" style="display: block; margin: auto;" /></p>
+  theme(strip.text = element_text(face = "bold", hjust = 0), panel.spacing = unit(1.2, "lines"))</code></pre></details>
+<p><img src="rq3_files/figure-html/models-1.png" alt="" width="90%" style="display: block; margin: auto;"></p>
 <div class="note">
 <p>Open circles: unadjusted. Filled circles: adjusted for season, month,
 complaint scope, problem type, borough, filing channel, and log
@@ -1459,35 +1096,35 @@ residential units. Each panel has its own scale.</p>
 </div>
 <div id="q1-vs-q5-table" class="section level4">
 <h4>Q1 vs Q5 table</h4>
-<pre class="r"><code>model_results |&gt;
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>model_results |&gt;
   select(outcome, model, income_q, ratio, low, high) |&gt;
   bind_rows(
     repeat_models |&gt;
-      filter(analysis == &quot;14 days&quot;) |&gt;
-      transmute(outcome = &quot;repeat_14d&quot;, model, income_q, ratio, low, high)) |&gt;
-  filter(income_q == &quot;Q1 (lowest)&quot;) |&gt;
+      filter(analysis == "14 days") |&gt;
+      transmute(outcome = "repeat_14d", model, income_q, ratio, low, high)) |&gt;
+  filter(income_q == "Q1 (lowest)") |&gt;
   mutate(
-    est = str_c(dec(ratio), &quot; (&quot;, dec(low), &quot;–&quot;, dec(high), &quot;)&quot;),
-    Measure = if_else(outcome == &quot;log_hours&quot;, &quot;Ratio of hours&quot;, &quot;Odds ratio&quot;),
+    est = str_c(dec(ratio), " (", dec(low), "–", dec(high), ")"),
+    Measure = if_else(outcome == "log_hours", "Ratio of hours", "Odds ratio"),
     Outcome = case_when(
-      outcome == &quot;log_hours&quot; ~ &quot;Closure time&quot;,
-      outcome == &quot;closed_3d&quot; ~ &quot;Closed within 3 days&quot;,
-      outcome == &quot;duplicate&quot; ~ &quot;Closed as duplicate&quot;,
-      outcome == &quot;no_access&quot; ~ &quot;Closed as no access&quot;,
-      outcome == &quot;violation&quot; ~ &quot;Violation issued&quot;,
-      outcome == &quot;repeat_14d&quot; ~ &quot;Renewed within 14 days&quot;)) |&gt;
+      outcome == "log_hours" ~ "Closure time",
+      outcome == "closed_3d" ~ "Closed within 3 days",
+      outcome == "duplicate" ~ "Closed as duplicate",
+      outcome == "no_access" ~ "Closed as no access",
+      outcome == "violation" ~ "Violation issued",
+      outcome == "repeat_14d" ~ "Renewed within 14 days")) |&gt;
   select(Outcome, Measure, model, est) |&gt;
   pivot_wider(names_from = model, values_from = est) |&gt;
   select(Outcome, Measure, `Unadjusted (95% CI)` = Unadjusted, `Adjusted (95% CI)` = Adjusted) |&gt;
-  knitr::kable(align = &quot;llrr&quot;, caption = &quot;Table 6. Lowest-income group (Q1) compared with highest (Q5)&quot;)</code></pre>
+  knitr::kable(align = "llrr", caption = "Table 6. Lowest-income group (Q1) compared with highest (Q5)")</code></pre></details>
 <table style="width:100%;">
 <caption>Table 6. Lowest-income group (Q1) compared with highest
 (Q5)</caption>
 <colgroup>
-<col width="30%" />
-<col width="19%" />
-<col width="26%" />
-<col width="23%" />
+<col width="30%">
+<col width="19%">
+<col width="26%">
+<col width="23%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -1542,7 +1179,7 @@ residential units. Each panel has its own scale.</p>
 <div class="fig-title">
 <p>Figure 7. Adjusted predicted share of complaints, by income group</p>
 </div>
-<pre class="r"><code>predicted_rates |&gt;
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>predicted_rates |&gt;
   mutate(
     outcome = factor(outcome, levels = names(outcome_labels)[-1], labels = outcome_labels[-1]),
     income_q = factor(income_q, levels = names(income_colors))) |&gt;
@@ -1550,23 +1187,23 @@ residential units. Each panel has its own scale.</p>
   geom_col(width = 0.7, show.legend = FALSE) +
   geom_blank(aes(y = predicted * 1.15)) +
   geom_text(aes(label = pct(predicted)), vjust = -0.3, size = 3) +
-  facet_wrap(~ outcome, scales = &quot;free_y&quot;, ncol = 3) +
+  facet_wrap(~ outcome, scales = "free_y", ncol = 3) +
   scale_y_continuous(labels = scales::percent, limits = c(0, NA)) +
   scale_fill_manual(values = income_colors) +
-  labs(x = NULL, y = &quot;Adjusted predicted share&quot;) +
+  labs(x = NULL, y = "Adjusted predicted share") +
   theme(
     axis.text.x = element_text(angle = 30, hjust = 1),
     panel.grid.major.x = element_blank(),
-    strip.text = element_text(face = &quot;bold&quot;, hjust = 0))</code></pre>
-<p><img src="rq3_files/figure-html/predicted-plot-1.png" alt="" width="90%" style="display: block; margin: auto;" /></p>
+    strip.text = element_text(face = "bold", hjust = 0))</code></pre></details>
+<p><img src="rq3_files/figure-html/predicted-plot-1.png" alt="" width="90%" style="display: block; margin: auto;"></p>
 <div class="note">
 <p>Each bar is the average predicted probability when every complaint in
 the model sample is assigned to that income group, with all other
 characteristics kept as observed. Each panel has its own scale, starting
 at zero.</p>
 </div>
-<pre class="r"><code>predicted_rates |&gt;
-  filter(income_q %in% c(&quot;Q1 (lowest)&quot;, &quot;Q5 (highest)&quot;)) |&gt;
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>predicted_rates |&gt;
+  filter(income_q %in% c("Q1 (lowest)", "Q5 (highest)")) |&gt;
   select(outcome, income_q, observed, predicted) |&gt;
   pivot_wider(names_from = income_q, values_from = c(observed, predicted)) |&gt;
   mutate(
@@ -1577,17 +1214,17 @@ at zero.</p>
     `Adjusted, Q5` = pct(`predicted_Q5 (highest)`),
     `Adjusted difference (percentage points)` = signed(100 * (`predicted_Q1 (lowest)` - `predicted_Q5 (highest)`))) |&gt;
   select(Outcome, `Observed, Q1`, `Observed, Q5`, `Adjusted, Q1`, `Adjusted, Q5`, `Adjusted difference (percentage points)`) |&gt;
-  knitr::kable(align = &quot;lrrrrr&quot;, caption = &quot;Table 7. Observed and adjusted shares, Q1 vs Q5 (model sample)&quot;)</code></pre>
+  knitr::kable(align = "lrrrrr", caption = "Table 7. Observed and adjusted shares, Q1 vs Q5 (model sample)")</code></pre></details>
 <table>
 <caption>Table 7. Observed and adjusted shares, Q1 vs Q5 (model
 sample)</caption>
 <colgroup>
-<col width="20%" />
-<col width="11%" />
-<col width="11%" />
-<col width="11%" />
-<col width="11%" />
-<col width="34%" />
+<col width="20%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="11%">
+<col width="34%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -1649,19 +1286,25 @@ sample)</caption>
 <p>Adjustment changes the picture substantially. Comparing Q1 with Q5
 for otherwise similar complaints:</p>
 <ul>
-<li><strong>Closure time:</strong> Q1 complaints took 17% less time
+<li>
+<strong>Closure time:</strong> Q1 complaints took 17% less time
 before adjustment but only 3% less after (ratio 0.97). About 85% of the
 raw gap is explained by building size and the other
 characteristics.</li>
-<li><strong>Closed within 3 days:</strong> 77.9% in Q1 and 77.1% in Q5,
+<li>
+<strong>Closed within 3 days:</strong> 77.9% in Q1 and 77.1% in Q5,
 a difference of +0.8 percentage points.</li>
-<li><strong>No access:</strong> 14.6% vs 16.4% (-1.8 points; odds ratio
+<li>
+<strong>No access:</strong> 14.6% vs 16.4% (-1.8 points; odds ratio
 0.86). Q1 complaints remain less likely to close this way.</li>
-<li><strong>Violations:</strong> 5.2% vs 4.6% (+0.6 points; odds ratio
+<li>
+<strong>Violations:</strong> 5.2% vs 4.6% (+0.6 points; odds ratio
 1.13).</li>
-<li><strong>Duplicates:</strong> 27.6% vs 26.7% (+0.9 points); the
+<li>
+<strong>Duplicates:</strong> 27.6% vs 26.7% (+0.9 points); the
 middle-income groups Q2 and Q3 have the highest rates.</li>
-<li><strong>Renewed within 14 days:</strong> 66.4% vs 58.7% (+7.7
+<li>
+<strong>Renewed within 14 days:</strong> 66.4% vs 58.7% (+7.7
 points; odds ratio 1.45). This is the largest adjusted difference, and
 Q2-Q4 are also above Q5.</li>
 </ul>
@@ -1669,8 +1312,7 @@ Q2-Q4 are also above Q5.</li>
 <div id="robustness-checks" class="section level3 tabset">
 <h3 class="tabset">Robustness checks</h3>
 <p>The checks below use the same controls as the main models unless
-stated otherwise. Full code and output are in the <a
-href="https://github.com/KrisePeng/P8105_Final_Project/blob/main/Data%20processing/rq3_extensions.md">extension
+stated otherwise. Full code and output are in the <a href="https://github.com/KrisePeng/P8105_Final_Project/blob/main/Data%20processing/rq3_extensions.md">extension
 file</a>.</p>
 <div id="neighborhood-level" class="section level4">
 <h4>Neighborhood level</h4>
@@ -1680,44 +1322,44 @@ observation is one ZCTA in one season (1,038 cells with at least 10
 complaints), weighted by the number of complaints and adjusted for
 season, the share of whole-building complaints, median building size,
 and borough.</p>
-<pre class="r"><code>complaint_level =
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>complaint_level =
   model_results |&gt;
-  filter(model == &quot;Adjusted&quot;, income_q == &quot;Q1 (lowest)&quot;, outcome != &quot;duplicate&quot;) |&gt;
+  filter(model == "Adjusted", income_q == "Q1 (lowest)", outcome != "duplicate") |&gt;
   select(outcome, estimate) |&gt;
   bind_rows(
     repeat_models |&gt;
-      filter(analysis == &quot;14 days&quot;, model == &quot;Adjusted&quot;, income_q == &quot;Q1 (lowest)&quot;) |&gt;
-      transmute(outcome = &quot;repeat_14d&quot;, estimate)) |&gt;
+      filter(analysis == "14 days", model == "Adjusted", income_q == "Q1 (lowest)") |&gt;
+      transmute(outcome = "repeat_14d", estimate)) |&gt;
   mutate(
     outcome = case_when(
-      outcome == &quot;log_hours&quot; ~ &quot;median_days&quot;,
-      outcome == &quot;closed_3d&quot; ~ &quot;within_3d&quot;,
+      outcome == "log_hours" ~ "median_days",
+      outcome == "closed_3d" ~ "within_3d",
       TRUE ~ outcome))
 
 zcta_models |&gt;
-  filter(income_q == &quot;Q1 (lowest)&quot;) |&gt;
-  left_join(rename(complaint_level, complaint_estimate = estimate), by = &quot;outcome&quot;) |&gt;
+  filter(income_q == "Q1 (lowest)") |&gt;
+  left_join(rename(complaint_level, complaint_estimate = estimate), by = "outcome") |&gt;
   mutate(
     Outcome = case_when(
-      outcome == &quot;median_days&quot; ~ &quot;Median days to close&quot;,
-      outcome == &quot;within_3d&quot;   ~ &quot;Share closed within 3 days&quot;,
-      outcome == &quot;no_access&quot;   ~ &quot;Share closed as no access&quot;,
-      outcome == &quot;violation&quot;   ~ &quot;Share with a violation&quot;,
-      outcome == &quot;repeat_14d&quot;  ~ &quot;Share renewed within 14 days&quot;),
-    scale = if_else(outcome == &quot;median_days&quot;, 1, 100),
-    `Q1 vs Q5 (95% CI)` = str_c(signed(scale * estimate, 2), &quot; (&quot;, signed(scale * low, 2), &quot;, &quot;, signed(scale * high, 2), &quot;)&quot;),
-    Unit = if_else(outcome == &quot;median_days&quot;, &quot;days&quot;, &quot;percentage points&quot;),
-    `Same direction as complaint level` = if_else(sign(estimate) == sign(complaint_estimate), &quot;Yes&quot;, &quot;No&quot;)) |&gt;
+      outcome == "median_days" ~ "Median days to close",
+      outcome == "within_3d"   ~ "Share closed within 3 days",
+      outcome == "no_access"   ~ "Share closed as no access",
+      outcome == "violation"   ~ "Share with a violation",
+      outcome == "repeat_14d"  ~ "Share renewed within 14 days"),
+    scale = if_else(outcome == "median_days", 1, 100),
+    `Q1 vs Q5 (95% CI)` = str_c(signed(scale * estimate, 2), " (", signed(scale * low, 2), ", ", signed(scale * high, 2), ")"),
+    Unit = if_else(outcome == "median_days", "days", "percentage points"),
+    `Same direction as complaint level` = if_else(sign(estimate) == sign(complaint_estimate), "Yes", "No")) |&gt;
   select(Outcome, `Q1 vs Q5 (95% CI)`, Unit, `Same direction as complaint level`) |&gt;
-  knitr::kable(align = &quot;lrlc&quot;, caption = &quot;Table 8. Neighborhood-level models: Q1 compared with Q5&quot;)</code></pre>
+  knitr::kable(align = "lrlc", caption = "Table 8. Neighborhood-level models: Q1 compared with Q5")</code></pre></details>
 <table>
 <caption>Table 8. Neighborhood-level models: Q1 compared with
 Q5</caption>
 <colgroup>
-<col width="27%" />
-<col width="22%" />
-<col width="16%" />
-<col width="33%" />
+<col width="27%">
+<col width="22%">
+<col width="16%">
+<col width="33%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -1765,22 +1407,22 @@ Q5</caption>
 <h4>Poverty rate</h4>
 <p>Grouping neighborhoods by poverty rate instead of income (reference:
 poverty below 10%):</p>
-<pre class="r"><code>sensitivity |&gt;
-  filter(str_detect(analysis, &quot;^Poverty&quot;)) |&gt;
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>sensitivity |&gt;
+  filter(str_detect(analysis, "^Poverty")) |&gt;
   mutate(
     Outcome = outcome_labels[outcome],
-    est = str_c(dec(ratio), &quot; (&quot;, dec(low), &quot;–&quot;, dec(high), &quot;)&quot;)) |&gt;
+    est = str_c(dec(ratio), " (", dec(low), "–", dec(high), ")")) |&gt;
   select(Outcome, group, est) |&gt;
   pivot_wider(names_from = group, values_from = est) |&gt;
-  knitr::kable(caption = &quot;Table 9. Adjusted ratios by poverty group (closure time: ratio of hours; others: odds ratios)&quot;)</code></pre>
+  knitr::kable(caption = "Table 9. Adjusted ratios by poverty group (closure time: ratio of hours; others: odds ratios)")</code></pre></details>
 <table>
 <caption>Table 9. Adjusted ratios by poverty group (closure time: ratio
 of hours; others: odds ratios)</caption>
 <colgroup>
-<col width="29%" />
-<col width="23%" />
-<col width="23%" />
-<col width="23%" />
+<col width="29%">
+<col width="23%">
+<col width="23%">
+<col width="23%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -1829,10 +1471,10 @@ of hours; others: odds ratios)</caption>
 <p>The main violation model counts the 8% of messages that only say an
 inspection was conducted or attempted as “no violation”. Removing
 them:</p>
-<pre class="r"><code>sensitivity |&gt;
-  filter(analysis == &quot;Violation, excluding unclear inspections&quot;) |&gt;
-  transmute(`Income group` = group, `Odds ratio (95% CI)` = str_c(dec(ratio), &quot; (&quot;, dec(low), &quot;–&quot;, dec(high), &quot;)&quot;)) |&gt;
-  knitr::kable(caption = &quot;Table 10. Violation issued, excluding unclear inspections (reference: Q5)&quot;)</code></pre>
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>sensitivity |&gt;
+  filter(analysis == "Violation, excluding unclear inspections") |&gt;
+  transmute(`Income group` = group, `Odds ratio (95% CI)` = str_c(dec(ratio), " (", dec(low), "–", dec(high), ")")) |&gt;
+  knitr::kable(caption = "Table 10. Violation issued, excluding unclear inspections (reference: Q5)")</code></pre></details>
 <table>
 <caption>Table 10. Violation issued, excluding unclear inspections
 (reference: Q5)</caption>
@@ -1869,15 +1511,15 @@ The Q1-Q5 difference ranges from -5.0% to +2.5%, and in 2025-26 it was
 -5.0%. Because open complaints were most common in Q1 in 2025-26, we
 also refit the model on 2020-21 to 2023-24, when almost every complaint
 was closed: the Q1 ratio is 0.985.</p>
-<pre class="r"><code>season_results |&gt;
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>season_results |&gt;
   mutate(income_q = factor(income_q, levels = names(income_colors)[1:4])) |&gt;
   ggplot(aes(x = season, y = pct_diff, color = income_q, group = income_q)) +
-  geom_hline(yintercept = 0, linetype = &quot;dashed&quot;, color = &quot;grey50&quot;) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey50") +
   geom_line() +
   geom_pointrange(aes(ymin = pct_low, ymax = pct_high), size = 0.3) +
   scale_color_manual(values = income_colors) +
-  labs(x = NULL, y = &quot;Adjusted % difference in\nclosure time vs Q5&quot;, color = NULL)</code></pre>
-<p><img src="rq3_files/figure-html/robust-season-1.png" alt="" width="90%" style="display: block; margin: auto;" /></p>
+  labs(x = NULL, y = "Adjusted % difference in\nclosure time vs Q5", color = NULL)</code></pre></details>
+<p><img src="rq3_files/figure-html/robust-season-1.png" alt="" width="90%" style="display: block; margin: auto;"></p>
 </div>
 <div id="cold-days" class="section level4">
 <h4>Cold days</h4>
@@ -1886,14 +1528,14 @@ an indicator for cold days (25°F or below, roughly the coldest 10% of
 heating-season days) and its interaction with income group. On cold
 days, Q5 complaints took +39% longer to close; the interaction terms
 show how much more or less this increase was in each other group.</p>
-<pre class="r"><code>cold_results |&gt;
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>cold_results |&gt;
   mutate(
     Term = case_when(
-      term == &quot;cold_day&quot; ~ &quot;Cold day (Q5)&quot;,
-      TRUE ~ str_c(&quot;Cold day × &quot;, str_remove(str_remove(term, &quot;^income_q&quot;), &quot;:cold_day$&quot;))),
-    `% difference (95% CI)` = str_c(signed(pct), &quot; (&quot;, signed(pct_low), &quot;, &quot;, signed(pct_high), &quot;)&quot;)) |&gt;
+      term == "cold_day" ~ "Cold day (Q5)",
+      TRUE ~ str_c("Cold day × ", str_remove(str_remove(term, "^income_q"), ":cold_day$"))),
+    `% difference (95% CI)` = str_c(signed(pct), " (", signed(pct_low), ", ", signed(pct_high), ")")) |&gt;
   select(Term, `% difference (95% CI)`) |&gt;
-  knitr::kable(caption = &quot;Table 11. Cold days and closure time (percent difference in hours + 1)&quot;)</code></pre>
+  knitr::kable(caption = "Table 11. Cold days and closure time (percent difference in hours + 1)")</code></pre></details>
 <table>
 <caption>Table 11. Cold days and closure time (percent difference in
 hours + 1)</caption>
@@ -1929,21 +1571,21 @@ hours + 1)</caption>
 </div>
 <div id="renewal-windows" class="section level4">
 <h4>Renewal windows</h4>
-<pre class="r"><code>repeat_models |&gt;
-  filter(model == &quot;Adjusted&quot;) |&gt;
-  mutate(est = str_c(dec(ratio), &quot; (&quot;, dec(low), &quot;–&quot;, dec(high), &quot;)&quot;)) |&gt;
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>repeat_models |&gt;
+  filter(model == "Adjusted") |&gt;
+  mutate(est = str_c(dec(ratio), " (", dec(low), "–", dec(high), ")")) |&gt;
   select(Analysis = analysis, income_q, est) |&gt;
   pivot_wider(names_from = income_q, values_from = est) |&gt;
-  knitr::kable(caption = &quot;Table 12. Renewed complaints, adjusted odds ratios vs Q5, by window and building size&quot;)</code></pre>
+  knitr::kable(caption = "Table 12. Renewed complaints, adjusted odds ratios vs Q5, by window and building size")</code></pre></details>
 <table>
 <caption>Table 12. Renewed complaints, adjusted odds ratios vs Q5, by
 window and building size</caption>
 <colgroup>
-<col width="33%" />
-<col width="16%" />
-<col width="16%" />
-<col width="16%" />
-<col width="16%" />
+<col width="33%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -2057,98 +1699,19 @@ show why handling differs. Borough offices, building owners, and whether
 tenants are home for an inspection could all play a role.</p>
 </div>
 <div class="note">
-<p>Code: <a
-href="https://github.com/KrisePeng/P8105_Final_Project/blob/main/Data%20processing/clean_rq3.md">cleaning</a>
-· <a
-href="https://github.com/KrisePeng/P8105_Final_Project/blob/main/Data%20processing/rq3_analysis.md">combining
-data and descriptive analysis</a> · <a
-href="https://github.com/KrisePeng/P8105_Final_Project/blob/main/Data%20processing/rq3_models.md">models</a>
-· <a
-href="https://github.com/KrisePeng/P8105_Final_Project/blob/main/Data%20processing/rq3_extensions.md">renewed
+<p>Code: <a href="https://github.com/KrisePeng/P8105_Final_Project/blob/main/Data%20processing/clean_rq3.md">cleaning</a>
+· <a href="https://github.com/KrisePeng/P8105_Final_Project/blob/main/Data%20processing/rq3_analysis.md">combining
+data and descriptive analysis</a> · <a href="https://github.com/KrisePeng/P8105_Final_Project/blob/main/Data%20processing/rq3_models.md">models</a>
+· <a href="https://github.com/KrisePeng/P8105_Final_Project/blob/main/Data%20processing/rq3_extensions.md">renewed
 complaints and robustness checks</a></p>
 </div>
 </div>
-
-
-
+<div class="next">
+<a href="rq2.html">← Previous research</a><a href="dashboard.html">Dashboard →</a>
+</div></article>
 </div>
-</div>
-
-</div>
-
-<script>
-
-// add bootstrap table styles to pandoc tables
-function bootstrapStylePandocTables() {
-  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
-}
-$(document).ready(function () {
-  bootstrapStylePandocTables();
-});
-
-
-</script>
-
-<!-- tabsets -->
-
-<script>
-$(document).ready(function () {
-  window.buildTabsets("TOC");
-});
-
-$(document).ready(function () {
-  $('.tabset-dropdown > .nav-tabs > li').click(function () {
-    $(this).parent().toggleClass('nav-tabs-open');
-  });
-});
-</script>
-
-<!-- code folding -->
-<script>
-$(document).ready(function () {
-  window.initializeCodeFolding("hide" === "show");
-});
-</script>
-
-<script>
-$(document).ready(function ()  {
-
-    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
-    $('.unlisted.unnumbered').addClass('toc-ignore')
-
-    // move toc-ignore selectors from section div to header
-    $('div.section.toc-ignore')
-        .removeClass('toc-ignore')
-        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
-
-    // establish options
-    var options = {
-      selectors: "h1,h2,h3",
-      theme: "bootstrap3",
-      context: '.toc-content',
-      hashGenerator: function (text) {
-        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
-      },
-      ignoreSelector: ".toc-ignore",
-      scrollTo: 0
-    };
-    options.showAndHide = true;
-    options.smoothScroll = true;
-
-    // tocify
-    var toc = $("#TOC").tocify(options).data("toc-tocify");
-});
-</script>
-
-<!-- dynamically load mathjax for compatibility with self-contained -->
-<script>
-  (function () {
-    var script = document.createElement("script");
-    script.type = "text/javascript";
-    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
-    document.getElementsByTagName("head")[0].appendChild(script);
-  })();
-</script>
-
+<script>document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('script[type="application/json"][data-for]').forEach(s=>{let el=document.getElementById(s.dataset.for);if(!el||!el.classList.contains('plotly'))return;try{let v=JSON.parse(s.textContent).x;Plotly.newPlot(el,v.data,v.layout,{...v.config,responsive:true});}catch(e){el.textContent='Interactive figure unavailable in preview.';}})});</script></main><footer class="wrap foot"><b>Cold Apartments</b><span>Columbia University · Mailman School of Public Health · P8105</span><a href="about.html">About the project →</a><a class="back-top" href="#main-content">Back to top ↑</a><div class="v8-footerlinks">
+<a href="report.html">Full Report</a><a href="about.html">About the Team</a><a href="methods.html">Data Sources</a><a href="https://github.com/KrisePeng/P8105_Final_Project">GitHub ↗</a>
+</div></footer><script src="page-tools.js"></script>
 </body>
 </html>
