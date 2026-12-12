@@ -9,9 +9,10 @@
 <meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
 
 
+<meta name="author" content="Zhenghong Chen (zc2959), Xinyan Xu (xx2554), Changshen Chen (cc5604), Yan Peng (yp2846), Tianqing Wang (tw3131)" />
 
 
-<title>Project Report</title>
+<title>Cold Apartments: NYC Heat Complaints, Temperature, and Inequality</title>
 
 <script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
 <script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
@@ -370,7 +371,11 @@ div.tocify {
 
 
 
-<h1 class="title toc-ignore">Project Report</h1>
+<h1 class="title toc-ignore">Cold Apartments: NYC Heat Complaints,
+Temperature, and Inequality</h1>
+<h3 class="subtitle">Project report</h3>
+<h4 class="author">Zhenghong Chen (zc2959), Xinyan Xu (xx2554),
+Changshen Chen (cc5604), Yan Peng (yp2846), Tianqing Wang (tw3131)</h4>
 
 </div>
 
@@ -463,6 +468,26 @@ off, so the poverty rate enters our models as four groups.</li>
 dataset. We did not use it; whether a complaint ended with a violation
 is taken from the closing message of the 311 record.</li>
 </ul>
+<div id="alternative-approaches" class="section level3">
+<h3>Alternative approaches</h3>
+<p>For each question we compared more than one way of answering it, and
+each question’s page reports the alternatives next to the main results.
+For temperature, we fit four negative binomial models (temperature only,
+a nonlinear temperature term, calendar adjustment, and a season trend);
+we kept the temperature-only model as the benchmark instead of choosing
+a model by how well it predicted 2025-26, and the trend model, which had
+the lowest training AIC, overpredicted that season.</p>
+<p>For inequality, a single poverty slope fit the poorest neighborhoods
+badly, so we compared it with poverty groups and a spline; the spline
+fit best and told the same story, and we report the groups because they
+are easier to read. We also refit the inequality models counting
+buildings with at least one complaint instead of complaints, and using
+income instead of poverty. For complaint handling, we checked the
+complaint-level models against models with one observation per ZCTA and
+season, removed inspections whose result was not stated, refit the
+models season by season, and tried 7-day and 30-day windows for renewed
+complaints; none of these changed the conclusions.</p>
+</div>
 </div>
 <div id="data" class="section level2">
 <h2>Data</h2>
