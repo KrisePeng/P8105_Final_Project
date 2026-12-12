@@ -36,8 +36,17 @@ theme_set(theme_minimal(base_size = 13) +
   theme(legend.position = 'bottom', panel.grid.minor = element_blank()))
 rq1_df = read_csv(here::here('Data processing', 'data', 'processed', 'rq1_daily.csv'),
                   show_col_types = FALSE) |>
-  mutate(date = as.Date(date), month = factor(lubridate::month(date, label = TRUE), ordered = FALSE),
-         weekday = factor(wday(date, label = TRUE), ordered = FALSE)) |>
+  mutate(
+    date = as.Date(date),
+    month = factor(
+      month.abb[lubridate::month(date)],
+      levels = month.abb
+    ),
+    weekday = factor(
+      lubridate::wday(date, label = TRUE, locale = "C"),
+      ordered = FALSE
+    )
+  ) |>
   arrange(date)
 model_df = rq1_df |> filter(model_eligible)
 train_df = model_df |> filter(season_year < 2025)
@@ -122,39 +131,34 @@ During the 2025–26 heating season, NYC recorded its highest volume of heat and
 
 **Key findings**
 
-- Colder weather is an important predictor of heat and hot water complaints, but **temperature alone cannot fully account for the recent increase**. Even after accounting for colder temperatures, recorded complaints in 2025–26 were higher than historically expected.
+- Colder weather is an important predictor of heat and hot water complaints, but **temperature alone cannot fully account for the recent increase**. 
 
-- Colder temperatures account for a substantial portion of the year-over-year increase in the model, which reproduced **`r pct(change$share)` of the observed increase**. This suggests that weather is only part of the explanation.
+- Colder temperatures account for a substantial portion of the year-over-year increase in the model, which reproduced `r pct(change$share)` of the observed increase. This suggests that **weather is only part of the explanation**.
 
 - The excess complaints were concentrated at the beginning of the heating season rather than during the coldest months. October and November accounted for `r pct(early_share)` of the net seasonal prediction gap, suggesting that factors beyond cold weather may have contributed to the increase.
 
-- The increase should not necessarily be interpreted as a worsening of heating conditions alone. When the analysis was restricted to complaints involving a lack of heat, the weather-only model no longer underestimated seasonal complaints, highlighting the importance of distinguishing between different types of complaints.
+- The increase should not necessarily be interpreted as a worsening of heating conditions alone. When the analysis was restricted to complaints involving a lack of heat, the weather-only model no longer underestimated seasonal complaints. This highlights the importance of distinguishing between different types of complaints.
 
 ## Data
 
-Answering this question needs one row per day, with the number of complaints filed that day and the temperature on that day.
-
 ### Sources
 
-- **311 complaints.** Every [HEAT/HOT WATER request](https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2020-to-Present/erm2-nwe9/about_data) created from October 2020 to May 2026, after the shared cleaning step used for all three questions.
-- **Weather.** Daily minimum and maximum temperature in °F at the Central Park station (USW00094728), from [NOAA's daily summaries](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily).
+- **311 complaints.** We used [NYC 311 HEAT/HOT WATER service requests](https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2020-to-Present/erm2-nwe9/about_data) from six heating seasons between October 2020 and May 2026. Each heating season runs from October 1 through May 31.
+
+- **Weather.** Daily minimum and maximum temperatures (°F) were obtained from [NOAA's Global Historical Climatology Network](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily) at the Central Park weather station (USW00094728).
 
 ### Cleaning and combining
 
-- **Daily complaint counts.** Each complaint was assigned to the calendar date on which it was created, and complaints were counted for each date, including those that are still open. For each day we also counted heating complaints (no heat, or no heat and no hot water) and hot-water-only complaints; the two add up to the daily total on every day.
-- **Temperature.** The daily mean temperature is the average of the daily minimum and maximum. A three-day mean (the day and the two days before it), used in a sensitivity analysis, is available from October 1 because the weather was downloaded from September 29, 2020.
-- **Combining.** We built a calendar of every day from October 1 to May 31 in the six seasons and joined the daily counts and the weather to it by date. Each join was checked to match one row per date, every day has a temperature, and the daily counts add up to the total number of cleaned complaints.
-- **Missing and unusual days.** Four days, April 11–14, 2024, have no complaint records. They are kept as missing rather than set to zero. The next day, April 15, has `r fmt(rq1_df$complaints[rq1_df$date == as.Date("2024-04-15")])` complaints, more than twice as many as any other day that month, and was flagged as a possible backlog. Recorded complaints are retained in descriptive totals; all five dates are excluded from the daily models. The cause of the reporting gap is uncertain.
+- **Daily complaints.** Following the shared 311 cleaning procedures, we aggregated complaints by creation date, including open requests. We also calculated separate daily counts for heating-related and hot-water-only complaints.
 
-| Step | Days | Complaints |
-|---|---:|---:|
-| Calendar days, October–May, six seasons | `r nrow(rq1_df)` | `r fmt(sum(season_summary$total))` |
-| Days with complaint records | `r sum(!is.na(rq1_df$complaints))` | `r fmt(sum(season_summary$total))` |
-| Days used in the models | `r nrow(model_df)` | `r fmt(sum(model_df$complaints))` |
-| Training seasons, 2020–21 to 2024–25 | `r nrow(train_df)` | `r fmt(sum(train_df$complaints))` |
-| Prediction season, 2025–26 | `r nrow(test_df)` | `r fmt(sum(test_df$complaints))` |
+- **Temperature.** We averaged daily minimum and maximum temperatures to estimate daily mean temperature. A three-day moving average was also calculated for the sensitivity analysis.
 
-With this daily dataset, we first describe how complaints and temperature changed across seasons and how closely they move together, and then model complaints as a function of temperature.
+- **Data merging.** We merged daily complaints and weather observations by date using a complete heating-season calendar. The resulting dataset contained `r nrow(rq1_df)` unique dates and `r fmt(sum(season_summary$total))` recorded complaints, with no missing temperature observations.
+
+- **Missing records.** No complaints were recorded from April 11–14, 2024. On April 15, `r fmt(rq1_df$complaints[rq1_df$date == as.Date("2024-04-15")])` complaints were recorded, more than twice the count on any other day that month.
+
+The unusually high count following the four-day gap may reflect delayed reporting. We therefore treated the four missing dates as unknown and excluded all five dates from the daily regression models, retaining `r fmt(nrow(model_df))` days for analysis. All recorded complaints were included in the descriptive totals.
+
 
 ## Descriptive statistics
 
@@ -311,9 +315,9 @@ Daily temperature was strongly negatively correlated with complaint counts (Pear
 
 ## Regression models
 
-The descriptive results show that complaints follow temperature closely, but also that they rose from season to season. To ask whether 2025–26 had more complaints than its temperatures alone would predict, we fit models to the earlier seasons and used them to predict 2025–26.
+We fitted regression models using the first five heating seasons (`r fmt(nrow(train_df))` days) and used daily temperatures from 2025–26 (`r nrow(test_df)` days) to predict complaint counts for the held-out season.
 
-We trained models using the first five heating seasons (`r fmt(nrow(train_df))` days) and reserved 2025–26 (`r nrow(test_df)` days) for out-of-sample prediction. The Poisson Pearson dispersion statistic was `r round(phi, 2)`, motivating negative binomial regression with a log link.
+The Poisson model showed substantial overdispersion, with a Pearson dispersion statistic of `r round(phi, 2)`. We therefore used negative binomial regression with a log link.
 
 | Model | Predictors |
 |---|---|
@@ -505,9 +509,14 @@ These conclusions also depend on the data and the models, whose limits are set o
 ## Limitations
 
 ::: {.limitations}
-**311 requests reflect reported complaints, not verified heating failures.** Repeated reporting, changes in reporting behavior, the April 2024 reporting gap, and the use of Central Park temperature as a citywide proxy limit interpretation. Residual autocorrelation (lag 1: `r round(lag1, 3)`) indicates temporal dependence not captured by the weather-only model. The trend model extrapolates from only five historical seasons, and seasonal predictions are point estimates without formal prediction intervals.
 
-**The strong residual dependence also means conventional model-based uncertainty estimates should be interpreted cautiously.** The observed–expected gaps are descriptive and do not establish statistical significance.
+**NYC 311 complaints reflect residents' reporting behavior and may include repeated requests for the same issue.** Changes in complaint volume may therefore reflect changes in reporting practices as well as actual heating conditions. The missing records in April 2024 may also affect comparisons across seasons.
+
+We used temperature measurements from Central Park to represent weather conditions across NYC, which may overlook variation across neighborhoods.
+
+The weather-only model showed residual autocorrelation (lag 1: `r round(lag1, 3)`), suggesting that consecutive daily observations were not independent. This may lead to underestimated standard errors. 
+
+In addition, the trend-adjusted model relies on only five historical seasons, and we did not construct prediction intervals for seasonal totals. The observed prediction gaps should therefore be interpreted descriptively.
 :::
 
 ## Reproducibility
