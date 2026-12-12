@@ -16,6 +16,8 @@ h3 { color: #2d4a6b; margin-top: 1.4em; }
 .kpi p { margin: 0; }
 .kpi-value { display: block; font-size: 1.55em; font-weight: 700; color: #1f3a5f; line-height: 1.2; }
 .kpi-label { display: block; font-size: .85em; color: #4a5568; margin-top: 4px; line-height: 1.35; }
+.fig-title { font-weight: 700; color: #1f3a5f; margin: 22px 0 4px; }
+.fig-title p { margin: 0; }
 .note { color: #5f6b7a; font-size: .88em; margin: 2px 0 16px; }
 .note p { margin: 0; }
 .limitations { background: #fafbfc; border: 1px solid #e3e8ef; border-radius: 4px; padding: 12px 20px; }
@@ -221,6 +223,10 @@ One ZCTA (`10162`, a few buildings on the Upper East Side) has no buildings unde
 
 ## Where complaints are concentrated
 
+::: {.fig-title}
+Heat complaints per 1,000 renter households per season (interactive)
+:::
+
 ```{r map, fig.height = 7.5}
 map_df =
   nyc_zcta |>
@@ -244,9 +250,7 @@ map_plot =
     option = "magma", direction = -1, trans = "sqrt",
     breaks = c(10, 50, 100, 200, 300), na.value = "grey90") +
   theme_void() +
-  labs(
-    title = "Heat complaints per 1,000 renter households per season",
-    fill = "Rate")
+  labs(fill = "Rate")
 
 ggplotly(map_plot, tooltip = "text") |>
   style(hoveron = "fills")
@@ -320,6 +324,10 @@ The Bronx rate is about `r dec(bronx$rate / by_borough$rate[by_borough$borough =
 
 ## Poverty and building age
 
+::: {.fig-title}
+Complaint rate by poverty rate and by share of old housing (interactive)
+:::
+
 ```{r scatter}
 scatter_plot =
   rq2_zcta |>
@@ -344,7 +352,6 @@ scatter_plot =
   scale_y_log10() +
   scale_color_manual(values = borough_colors) +
   labs(
-    title = "Complaint rate by poverty rate and by share of old housing",
     x = NULL,
     y = "Complaints per 1,000 per season (log scale)",
     color = NULL)
@@ -541,14 +548,18 @@ For the city, the stable ranking is useful: the neighborhoods that will produce 
 
 ## Limitations
 
+These results come with several limits, most of which follow from measuring neighborhoods with public records.
+
 ::: {.limitations}
-- **Complaints are not outages.** A 311 complaint shows that a tenant reported a problem. Rates depend on whether the heat fails and on whether tenants call, and we cannot separate the two. Many tenants may report one outage.
-- **Neighborhoods, not people.** Poverty is measured for the ZCTA. The results do not show that poorer tenants complain more than their neighbors.
-- **Poverty and borough overlap,** so the estimate for the poorest neighborhoods depends on whether borough is in the model.
-- **ZIP codes and ZCTAs** are treated as the same areas, as elsewhere in this project. They differ slightly, and one small ZCTA has no building data.
-- **Characteristics are fixed.** ACS estimates cover 2020-2024 and PLUTO is a single version, while complaints cover six seasons. PLUTO's year built is approximate for old buildings.
-- **Neighboring ZCTAs resemble each other,** so the 177 observations are not fully independent and the confidence intervals are somewhat too narrow.
-- **Associations only.** The models describe which neighborhoods have high rates; they do not show what would happen if poverty or the housing stock changed.
+**Complaints are not outages.** A 311 complaint shows that a tenant reported a problem. Rates depend both on whether the heat fails and on whether tenants call, and we cannot separate the two; many tenants may also report the same outage. Studies of New York's heat complaints have found that the share of problems that get reported differs between neighborhoods (see the [report](report.html)), so part of the variation in rates may be variation in reporting.
+
+**Neighborhoods are measured as places, at one point in time.** Poverty is measured for the ZCTA, so the results do not show that poorer tenants complain more than their neighbors. ZIP codes and ZCTAs are treated as the same areas, as elsewhere in this project; they differ slightly, and one small ZCTA has no building data. The ACS estimates cover 2020-2024 and PLUTO is a single version, while complaints cover six seasons, and PLUTO's year built is approximate for old buildings.
+
+**Poverty and borough overlap.** Most of the poorest ZCTAs are in the Bronx, so the estimate for the poorest group depends on whether borough is in the model. The leveling off above 30% poverty should be read with this in mind.
+
+**The confidence intervals are somewhat too narrow.** Neighboring ZCTAs resemble each other, so the 177 observations in the models are not fully independent.
+
+**The models describe associations only.** They show which neighborhoods have high rates; they do not show what would happen if poverty or the housing stock changed.
 :::
 
 ## Reproducibility
