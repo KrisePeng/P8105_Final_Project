@@ -37,7 +37,7 @@ Heat complaints per 1,000 renter households per season in each ZCTA, averaged ov
 - **Complaints are concentrated in a few neighborhoods with poorer residents and older buildings.** Ten ZCTAs in the Bronx and Upper Manhattan have 9% of the city's renter households and 21% of its complaints. Complaint rates are about 1.9 times as high where 20-30% of people are in poverty as where under 10% are, and 17% higher for every 10 points more housing units built before 1940.
 - **Complaints from lower-income neighborhoods are not closed more slowly, but they come back more often.** They close in a median of 1.7 days, against 2.0 in the highest-income neighborhoods. Within 14 days, another complaint came from the same building for 70% of them, against 54%.
 
-The [project report](report.html) brings the three questions together.
+The [project report](report.html) brings the three questions together, and the [dashboard](dashboard.html) gives an interactive summary of all three.
 
 ## Data
 
