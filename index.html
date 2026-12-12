@@ -30,7 +30,6 @@
        code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
        pre:not([class]) { background-color: white }</style>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
-<script src="site_libs/navigation-1.1/codefolding.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
 <link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
@@ -219,9 +218,6 @@ $(document).ready(function () {
 </style>
 
 <!-- code folding -->
-<style type="text/css">
-.code-folding-btn { margin-bottom: 4px; }
-</style>
 
 
 
@@ -284,14 +280,6 @@ $(document).ready(function () {
 
 <div id="header">
 
-<div class="btn-group pull-right float-right">
-<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
-<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
-<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
-<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
-</ul>
-</div>
-
 
 
 <h1 class="title toc-ignore">Cold Apartments: NYC Heat Complaints,
@@ -336,6 +324,13 @@ often without an inspection result?</li>
 </div>
 <div id="what-we-found" class="section level2">
 <h2>What we found</h2>
+<p><img src="report_files/figure-html/map-1.png" alt="Map of New York City ZIP Code Tabulation Areas shaded by heat complaints per 1,000 renter households per season, highest in the Bronx and Upper Manhattan" style="width: 100%;"></p>
+<div style="color: #5f6b7a; font-size: .88em; margin: 2px 0 16px;">
+<p>Heat complaints per 1,000 renter households per season in each ZCTA,
+averaged over the six heating seasons. Grey areas are not in the
+analysis. An interactive version is on the <a href="rq2.html">inequality
+page</a>.</p>
+</div>
 <ul>
 <li><strong>Weather explains much of the 2025-26 spike, but not all of
 it.</strong> A model using temperature alone predicted 298,374
@@ -409,11 +404,6 @@ $(document).ready(function () {
 </script>
 
 <!-- code folding -->
-<script>
-$(document).ready(function () {
-  window.initializeCodeFolding("hide" === "show");
-});
-</script>
 
 
 <!-- dynamically load mathjax for compatibility with self-contained -->

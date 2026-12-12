@@ -1,5 +1,8 @@
 ---
 title: "About"
+output:
+  html_document:
+    code_folding: none
 ---
 
 This website is our final project for P8105 Data Science I at Columbia University Mailman School of Public Health, Fall 2026.

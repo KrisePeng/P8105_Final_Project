@@ -3,6 +3,7 @@ title: "Cold Apartments: NYC Heat Complaints, Temperature, and Inequality"
 output:
   html_document:
     toc: false
+    code_folding: none
 ---
 
 <!-- Replace VIDEO_ID with the YouTube video ID of our screencast -->
@@ -25,6 +26,12 @@ Complaint counts alone do not tell the full story. A spike can reflect cold weat
 3. **[Complaint handling](rq3.html):** Are complaints from lower-income neighborhoods closed more slowly, or more often without an inspection result?
 
 ## What we found
+
+<img src="report_files/figure-html/map-1.png" alt="Map of New York City ZIP Code Tabulation Areas shaded by heat complaints per 1,000 renter households per season, highest in the Bronx and Upper Manhattan" style="width: 100%;">
+
+::: {style="color: #5f6b7a; font-size: .88em; margin: 2px 0 16px;"}
+Heat complaints per 1,000 renter households per season in each ZCTA, averaged over the six heating seasons. Grey areas are not in the analysis. An interactive version is on the [inequality page](rq2.html).
+:::
 
 - **Weather explains much of the 2025-26 spike, but not all of it.** A model using temperature alone predicted 298,374 complaints for 2025-26; 341,824 were recorded. Colder weather reproduced about two thirds of the increase over the previous season, and almost all of the remaining gap arose in October and November.
 - **Complaints are concentrated in a few neighborhoods with poorer residents and older buildings.** Ten ZCTAs in the Bronx and Upper Manhattan have 9% of the city's renter households and 21% of its complaints. Complaint rates are about 1.9 times as high where 20-30% of people are in poverty as where under 10% are, and 17% higher for every 10 points more housing units built before 1940.
