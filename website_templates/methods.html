@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>Data &amp; Methods | Cold Apartments</title><link href="styles.css" rel="stylesheet"/><script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script><script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script><link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"/><link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"/></head><body class="methods-page"><a class="skip-link" href="#main-content">Skip to content</a><header class="mast"><div class="wrap"><div class="brandline"><a class="brand" href="index.html">Cold Apartments<span>NYC HOUSING &amp; PUBLIC HEALTH</span></a><span class="institution">COLUMBIA UNIVERSITY<br/> P8105 · FALL 2026</span></div><nav><a class="" href="index.html">Home</a><a aria-current="page" class="active" href="methods.html">Data &amp; Methods</a><details class="research-menu"><summary>Research ▾</summary><div class="submenu"><a href="rq1.html">01 · Temperature &amp; Complaints</a><a href="rq2.html">02 · Neighborhood Inequality</a><a href="rq3.html">03 · Complaint Handling</a></div></details><a href="dashboard.html">Dashboard</a><a href="report.html">Report</a><a href="about.html">About</a></nav></div></header><main class="wrap" id="main-content"><div class="articlehead"><div class="eyebrow">PROJECT / DATA &amp; METHODS</div><h1>Data &amp; Methods</h1></div><article class="article v8-reading"><div class="section level2" id="data">
+<h2>Data</h2>
+<p>Answering the three questions required linking complaints to the
+weather on the day they were filed, to the neighborhood they came from,
+and to the building they were about.</p>
+<table>
+<colgroup>
+<col width="50%"/>
+<col width="50%"/>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Source</th>
+<th>What it provides</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a class="external-reference" href="https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2020-to-Present/erm2-nwe9/about_data">311
+Service Requests</a></td>
+<td>Every HEAT/HOT WATER complaint created in six heating seasons,
+October 2020 to May 2026: 1,484,133 records, with dates, ZIP code,
+building ID, and HPD’s closing message</td>
+</tr>
+<tr class="even">
+<td><a class="external-reference" href="https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily">NOAA
+daily weather</a></td>
+<td>Daily minimum and maximum temperature at Central Park</td>
+</tr>
+<tr class="odd">
+<td><a class="external-reference" href="https://data.census.gov">American Community Survey
+2020-2024</a></td>
+<td>Renter households, median household income, and poverty rate for
+each ZIP Code Tabulation Area (ZCTA)</td>
+</tr>
+<tr class="even">
+<td><a class="external-reference" href="https://data.cityofnewyork.us/d/64uk-42ks">PLUTO</a></td>
+<td>Residential units and year built for every tax lot in the city</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Getting the data.</strong> The 311 and PLUTO records were
+downloaded from the NYC Open Data API in pages, with the number of rows
+checked against the API’s own count. The ACS tables were downloaded from
+data.census.gov.</p>
+<p><strong>Cleaning.</strong> The complaint type appears with two
+spellings and was matched regardless of case. Three records outside the
+heat law were removed, leaving 1,484,130 complaints. For each complaint
+we computed the time from creation to closure and flagged open
+complaints and impossible closure times. HPD’s free-text closing message
+takes 31 distinct values, which we grouped into ten closure types such
+as “restored,” “duplicate,” “no access,” and “violation.”</p>
+<p><strong>Combining.</strong> Complaints were linked to neighborhoods
+by ZIP code and to buildings by the borough-block-lot ID. The same 178
+ZCTAs are used throughout: those with at least 100 renter households and
+a median income estimate. They contain 99.98% of complaints. Every join
+was checked to leave the number of complaints unchanged.</p>
+<p><strong>Three analysis datasets.</strong> For temperature, one row
+per day (1,459 days). For inequality, one row per ZCTA and season. For
+complaint handling, one row per complaint.</p>
+<p>Four days in April 2024 have no complaints recorded at all; they and
+the following day are left out of the daily temperature models.</p>
+<p>We first describe each dataset without any model, and then fit the
+models that answer each question.</p>
+</div><section id="visualization-accessibility"><h2>Visualization accessibility</h2><p>Complaint-rate maps and income-group colors use viridis color scales, and closure types on the complaint handling page use the Okabe-Ito palette; both are designed to stay readable for people with common forms of color blindness.</p></section></article></main><footer class="wrap foot"><b>Cold Apartments</b><span>Columbia University · Mailman School of Public Health · P8105</span><a href="about.html">About the project →</a><a class="back-top" href="#main-content">Back to top ↑</a><div class="v8-footerlinks"><a href="report.html">Full Report</a><a href="about.html">About the Team</a><a href="methods.html">Data Sources</a><a href="https://github.com/KrisePeng/P8105_Final_Project">GitHub ↗</a></div></footer><script src="page-tools.js"></script></body></html>

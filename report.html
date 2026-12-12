@@ -1,398 +1,70 @@
 <!DOCTYPE html>
-
-<html>
-
+<html lang="en">
 <head>
-
-<meta charset="utf-8" />
-<meta name="generator" content="pandoc" />
-<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
-
-
-<meta name="author" content="Zhenghong Chen (zc2959), Xinyan Xu (xx2554), Changshen Chen (cc5604), Yan Peng (yp2846), Tianqing Wang (tw3131)" />
-
-
-<title>Cold Apartments: NYC Heat Complaints, Temperature, and Inequality</title>
-
-<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
-<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<link href="site_libs/bootstrap-3.3.5/css/flatly.min.css" rel="stylesheet" />
-<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
-<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
-<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
-<style>h1 {font-size: 34px;}
-       h1.title {font-size: 38px;}
-       h2 {font-size: 30px;}
-       h3 {font-size: 24px;}
-       h4 {font-size: 18px;}
-       h5 {font-size: 16px;}
-       h6 {font-size: 12px;}
-       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
-       pre:not([class]) { background-color: white }</style>
-<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
-<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
-<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
-<script src="site_libs/navigation-1.1/tabsets.js"></script>
-<script src="site_libs/navigation-1.1/codefolding.js"></script>
-<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
-<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
-<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
-<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
-
-<style type="text/css">
-  code{white-space: pre-wrap;}
-  span.smallcaps{font-variant: small-caps;}
-  span.underline{text-decoration: underline;}
-  div.column{display: inline-block; vertical-align: top; width: 50%;}
-  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
-  ul.task-list{list-style: none;}
-    </style>
-
-<style type="text/css">code{white-space: pre;}</style>
-<script type="text/javascript">
-if (window.hljs) {
-  hljs.configure({languages: []});
-  hljs.initHighlightingOnLoad();
-  if (document.readyState && document.readyState === "complete") {
-    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
-  }
-}
-</script>
-
-
-
-
-
-
-
-
-
-<style type = "text/css">
-.main-container {
-  max-width: 940px;
-  margin-left: auto;
-  margin-right: auto;
-}
-img {
-  max-width:100%;
-}
-.tabbed-pane {
-  padding-top: 12px;
-}
-.html-widget {
-  margin-bottom: 20px;
-}
-button.code-folding-btn:focus {
-  outline: none;
-}
-summary {
-  display: list-item;
-}
-details > summary > p:only-child {
-  display: inline;
-}
-pre code {
-  padding: 0;
-}
-</style>
-
-
-<style type="text/css">
-.dropdown-submenu {
-  position: relative;
-}
-.dropdown-submenu>.dropdown-menu {
-  top: 0;
-  left: 100%;
-  margin-top: -6px;
-  margin-left: -1px;
-  border-radius: 0 6px 6px 6px;
-}
-.dropdown-submenu:hover>.dropdown-menu {
-  display: block;
-}
-.dropdown-submenu>a:after {
-  display: block;
-  content: " ";
-  float: right;
-  width: 0;
-  height: 0;
-  border-color: transparent;
-  border-style: solid;
-  border-width: 5px 0 5px 5px;
-  border-left-color: #cccccc;
-  margin-top: 5px;
-  margin-right: -10px;
-}
-.dropdown-submenu:hover>a:after {
-  border-left-color: #adb5bd;
-}
-.dropdown-submenu.pull-left {
-  float: none;
-}
-.dropdown-submenu.pull-left>.dropdown-menu {
-  left: -100%;
-  margin-left: 10px;
-  border-radius: 6px 0 6px 6px;
-}
-</style>
-
-<script type="text/javascript">
-// manage active state of menu based on current page
-$(document).ready(function () {
-  // active menu anchor
-  href = window.location.pathname
-  href = href.substr(href.lastIndexOf('/') + 1)
-  if (href === "")
-    href = "index.html";
-  var menuAnchor = $('a[href="' + href + '"]');
-
-  // mark the anchor link active (and if it's in a dropdown, also mark that active)
-  var dropdown = menuAnchor.closest('li.dropdown');
-  if (window.bootstrap) { // Bootstrap 4+
-    menuAnchor.addClass('active');
-    dropdown.find('> .dropdown-toggle').addClass('active');
-  } else { // Bootstrap 3
-    menuAnchor.parent().addClass('active');
-    dropdown.addClass('active');
-  }
-
-  // Navbar adjustments
-  var navHeight = $(".navbar").first().height() + 15;
-  var style = document.createElement('style');
-  var pt = "padding-top: " + navHeight + "px; ";
-  var mt = "margin-top: -" + navHeight + "px; ";
-  var css = "";
-  // offset scroll position for anchor links (for fixed navbar)
-  for (var i = 1; i <= 6; i++) {
-    css += ".section h" + i + "{ " + pt + mt + "}\n";
-  }
-  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
-  document.head.appendChild(style);
-});
-</script>
-
-<!-- tabsets -->
-
-<style type="text/css">
-.tabset-dropdown > .nav-tabs {
-  display: inline-table;
-  max-height: 500px;
-  min-height: 44px;
-  overflow-y: auto;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-}
-
-.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
-  content: "\e259";
-  font-family: 'Glyphicons Halflings';
-  display: inline-block;
-  padding: 10px;
-  border-right: 1px solid #ddd;
-}
-
-.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
-  content: "\e258";
-  font-family: 'Glyphicons Halflings';
-  border: none;
-}
-
-.tabset-dropdown > .nav-tabs > li.active {
-  display: block;
-}
-
-.tabset-dropdown > .nav-tabs > li > a,
-.tabset-dropdown > .nav-tabs > li > a:focus,
-.tabset-dropdown > .nav-tabs > li > a:hover {
-  border: none;
-  display: inline-block;
-  border-radius: 4px;
-  background-color: transparent;
-}
-
-.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
-  display: block;
-  float: none;
-}
-
-.tabset-dropdown > .nav-tabs > li {
-  display: none;
-}
-</style>
-
-<!-- code folding -->
-<style type="text/css">
-.code-folding-btn { margin-bottom: 4px; }
-</style>
-
-
-
-<style type="text/css">
-
-#TOC {
-  margin: 25px 0px 20px 0px;
-}
-@media (max-width: 768px) {
-#TOC {
-  position: relative;
-  width: 100%;
-}
-}
-
-@media print {
-.toc-content {
-  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
-  float: right;
-}
-}
-
-.toc-content {
-  padding-left: 30px;
-  padding-right: 40px;
-}
-
-div.main-container {
-  max-width: 1200px;
-}
-
-div.tocify {
-  width: 20%;
-  max-width: 260px;
-  max-height: 85%;
-}
-
-@media (min-width: 768px) and (max-width: 991px) {
-  div.tocify {
-    width: 25%;
-  }
-}
-
-@media (max-width: 767px) {
-  div.tocify {
-    width: 100%;
-    max-width: none;
-  }
-}
-
-.tocify ul, .tocify li {
-  line-height: 20px;
-}
-
-.tocify-subheader .tocify-item {
-  font-size: 0.90em;
-}
-
-.tocify .list-group-item {
-  border-radius: 0px;
-}
-
-
-</style>
-
-
-
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta content="width=device-width,initial-scale=1" name="viewport">
+<title>Report | Cold Apartments</title>
+<link href="styles.css" rel="stylesheet">
+<script src="report_files/jquery-3.6.0/jquery-3.6.0.min.js"></script><script src="report_files/jqueryui-1.13.2/jquery-ui.min.js"></script><link href="report_files/tocify-1.9.1/jquery.tocify.css" rel="stylesheet">
+<script src="report_files/tocify-1.9.1/jquery.tocify.js"></script><link href="report_files/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
+<link href="report_files/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 </head>
-
-<body>
-
-
-<div class="container-fluid main-container">
-
-
-<!-- setup 3col/9col grid for toc_float and main content  -->
-<div class="row">
-<div class="col-xs-12 col-sm-4 col-md-3">
-<div id="TOC" class="tocify">
+<body class="report-page">
+<a class="skip-link" href="#main-content">Skip to content</a><header class="mast"><div class="wrap">
+<div class="brandline">
+<a class="brand" href="index.html">Cold Apartments<span>NYC HOUSING &amp; PUBLIC HEALTH</span></a><span class="institution">COLUMBIA UNIVERSITY<br> P8105 · FALL 2026</span>
 </div>
-</div>
-
-<div class="toc-content col-xs-12 col-sm-8 col-md-9">
-
-
-
-
-<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
-  <div class="container">
-    <div class="navbar-header">
-      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
-        <span class="icon-bar"></span>
-        <span class="icon-bar"></span>
-        <span class="icon-bar"></span>
-      </button>
-      <a class="navbar-brand" href="index.html">Cold Apartments</a>
-    </div>
-    <div id="navbar" class="navbar-collapse collapse">
-      <ul class="nav navbar-nav">
-        <li>
-  <a href="index.html">Home</a>
-</li>
-<li>
-  <a href="rq1.html">Temperature &amp; Complaints</a>
-</li>
-<li>
-  <a href="rq2.html">Neighborhood Inequality</a>
-</li>
-<li>
-  <a href="rq3.html">Complaint Handling</a>
-</li>
-<li>
-  <a href="dashboard.html">Dashboard</a>
-</li>
-<li>
-  <a href="report.html">Report</a>
-</li>
-<li>
-  <a href="about.html">About</a>
-</li>
-      </ul>
-      <ul class="nav navbar-nav navbar-right">
-        <li>
-  <a href="https://github.com/KrisePeng/P8105_Final_Project">
-    <span class="fa fa-github fa-lg"></span>
-     
-  </a>
-</li>
-      </ul>
-    </div><!--/.nav-collapse -->
-  </div><!--/.container -->
-</div><!--/.navbar -->
-
-<div id="header">
-
-<div class="btn-group pull-right float-right">
-<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
-<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
-<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
-<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
-</ul>
-</div>
-
-
-
-<h1 class="title toc-ignore">Cold Apartments: NYC Heat Complaints,
+<nav><a class="" href="index.html">Home</a><a href="methods.html">Data &amp; Methods</a><details class="research-menu"><summary>Research ▾</summary><div class="submenu">
+<a href="rq1.html">01 · Temperature &amp; Complaints</a><a href="rq2.html">02 · Neighborhood Inequality</a><a href="rq3.html">03 · Complaint Handling</a>
+</div></details><a href="dashboard.html">Dashboard</a><a aria-current="page" class="active" href="report.html">Report</a><a href="about.html">About</a></nav>
+</div></header><main class="wrap" id="main-content"><div class="articlehead">
+<div class="eyebrow">PROJECT / REPORT</div>
+<h1>Cold Apartments: NYC Heat Complaints,
 Temperature, and Inequality</h1>
 <h3 class="subtitle">Project report</h3>
 <h4 class="author">Zhenghong Chen (zc2959), Xinyan Xu (xx2554),
 Changshen Chen (cc5604), Yan Peng (yp2846), Tianqing Wang (tw3131)</h4>
-
 </div>
-
-
-<style type="text/css">
-h2 { color: #1f3a5f; margin-top: 1.8em; padding-bottom: 6px; border-bottom: 1px solid #e3e8ef; }
-h3 { color: #2d4a6b; margin-top: 1.4em; }
-.question { background: #f5f7fa; border-left: 4px solid #1f3a5f; padding: 14px 18px; margin: 18px 0; font-size: 1.05em; }
-.question p { margin: 0 0 6px 0; }
-.note { color: #5f6b7a; font-size: .88em; margin: 2px 0 16px; }
-.note p { margin: 0; }
-.limitations { background: #fafbfc; border: 1px solid #e3e8ef; border-radius: 4px; padding: 12px 20px; }
-.table { font-size: .92em; }
-</style>
+<section aria-label="Report contents" class="report-contents"><div class="contents-intro">
+<span class="sectionlabel">Reading guide</span><h2>Contents</h2>
+<p>Follow the study from its motivation to its conclusions.</p>
+</div>
+<div class="contents-parts">
+<div class="contents-part">
+<h3>
+<span>I.</span> Context &amp; questions</h3>
+<ol>
+<li><a href="#motivation"><span class="chapter-number">01</span><span>Motivation</span><span aria-hidden="true" class="chapter-arrow">↗</span></a></li>
+<li><a href="#related-work"><span class="chapter-number">02</span><span>Related work</span><span aria-hidden="true" class="chapter-arrow">↗</span></a></li>
+<li><a href="#initial-questions"><span class="chapter-number">03</span><span>Initial questions</span><span aria-hidden="true" class="chapter-arrow">↗</span></a></li>
+</ol>
+</div>
+<div class="contents-part">
+<h3>
+<span>II.</span> Data &amp; analysis</h3>
+<ol>
+<li><a href="#data"><span class="chapter-number">04</span><span>Data</span><span aria-hidden="true" class="chapter-arrow">↗</span></a></li>
+<li><a href="#exploratory-analysis"><span class="chapter-number">05</span><span>Exploratory analysis</span><span aria-hidden="true" class="chapter-arrow">↗</span></a></li>
+<li><a href="#additional-analysis"><span class="chapter-number">06</span><span>Additional analysis</span><span aria-hidden="true" class="chapter-arrow">↗</span></a></li>
+</ol>
+</div>
+<div class="contents-part">
+<h3>
+<span>III.</span> Interpretation &amp; transparency</h3>
+<ol>
+<li><a href="#discussion"><span class="chapter-number">07</span><span>Discussion</span><span aria-hidden="true" class="chapter-arrow">↗</span></a></li>
+<li><a href="#limitations"><span class="chapter-number">08</span><span>Limitations</span><span aria-hidden="true" class="chapter-arrow">↗</span></a></li>
+<li><a href="#reproducibility"><span class="chapter-number">09</span><span>Reproducibility</span><span aria-hidden="true" class="chapter-arrow">↗</span></a></li>
+</ol>
+</div>
+</div></section><div class="layout">
+<aside class="toc"><div class="sectionlabel">On this page</div>
+<a href="#motivation">Motivation</a><a href="#related-work">Related work</a><a href="#initial-questions">Initial questions</a><a href="#data">Data</a><a href="#exploratory-analysis">Exploratory analysis</a><a href="#additional-analysis">Additional analysis</a><a href="#discussion">Discussion</a><a href="#limitations">Limitations</a><a href="#reproducibility">Reproducibility</a></aside><article class="article"><div class="page-tools">
+<button data-code="open" type="button">Expand code</button><button data-code="close" type="button">Collapse code</button>
+</div>
 <p>This page summarizes the whole project. Each of the three questions
-has its own page with the full analysis: <a
-href="rq1.html">Temperature</a>, <a href="rq2.html">Inequality</a>, and
+has its own page with the full analysis: <a href="rq1.html">Temperature</a>, <a href="rq2.html">Inequality</a>, and
 <a href="rq3.html">Complaint handling</a>.</p>
 <div id="motivation" class="section level2">
 <h2>Motivation</h2>
@@ -412,24 +84,20 @@ as public data allow.</p>
 </div>
 <div id="related-work" class="section level2">
 <h2>Related work</h2>
-<p>A cold apartment is a form of energy insecurity. <a
-href="https://doi.org/10.1377/hlthaff.2023.01052">Siegel et
+<p>A cold apartment is a form of energy insecurity. <a href="https://doi.org/10.1377/hlthaff.2023.01052">Siegel et
 al. (2024)</a> found that energy insecurity in New York City is
 associated with respiratory, mental health, and cardiovascular
 conditions, which is why we treat heat complaints as a public health
-topic and not only a housing one. HPD publishes <a
-href="https://www.nyc.gov/site/hpd/services-and-information/heat-and-hot-water-information.page">seasonal
+topic and not only a housing one. HPD publishes <a href="https://www.nyc.gov/site/hpd/services-and-information/heat-and-hot-water-information.page">seasonal
 totals of heat complaints</a>, which report how many complaints there
 were but not where they came from or how they ended. Our project uses
 the complaint-level records behind those totals.</p>
 <p>Two studies of New York’s heat and hot water complaints are closest
-to ours, and both are about what complaint counts miss. <a
-href="https://arxiv.org/abs/1710.02452">Kontokosta, Hong, and Korsberg
+to ours, and both are about what complaint counts miss. <a href="https://arxiv.org/abs/1710.02452">Kontokosta, Hong, and Korsberg
 (2017)</a> combined these complaints with HPD violations, building
 records, and Census data, and found that buildings likely to have heat
 violations but with few complaints were more common in neighborhoods
-with lower incomes and more residents with limited English. <a
-href="https://doi.org/10.1214/24-AOAS2003">Boxer et al. (2025)</a>
+with lower incomes and more residents with limited English. <a href="https://doi.org/10.1214/24-AOAS2003">Boxer et al. (2025)</a>
 estimated how often heat problems went unreported between 2010 and 2017
 and found more underreporting in neighborhoods with more elderly
 residents, more households with children, and more residents with
@@ -456,15 +124,18 @@ inspection result?</p>
 <p>These are the questions in our proposal, and they stayed the same.
 What changed was how we answered them:</p>
 <ul>
-<li><strong>Whether a complaint was “resolved.”</strong> We first
+<li>
+<strong>Whether a complaint was “resolved.”</strong> We first
 planned to compare closure times and closure reasons only. Looking at
 the data showed that a complaint can be closed quickly without anything
 being fixed, so we added a measure of whether another complaint came
 from the same building soon afterward.</li>
-<li><strong>Poverty as groups, not a line.</strong> We expected
+<li>
+<strong>Poverty as groups, not a line.</strong> We expected
 complaint rates to rise steadily with poverty. They rise and then level
 off, so the poverty rate enters our models as four groups.</li>
-<li><strong>Violations.</strong> The proposal listed HPD’s violations
+<li>
+<strong>Violations.</strong> The proposal listed HPD’s violations
 dataset. We did not use it; whether a complaint ended with a violation
 is taken from the closing message of the 311 record.</li>
 </ul>
@@ -496,8 +167,8 @@ weather on the day they were filed, to the neighborhood they came from,
 and to the building they were about.</p>
 <table>
 <colgroup>
-<col width="50%" />
-<col width="50%" />
+<col width="50%">
+<col width="50%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -507,16 +178,14 @@ and to the building they were about.</p>
 </thead>
 <tbody>
 <tr class="odd">
-<td><a
-href="https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2020-to-Present/erm2-nwe9/about_data">311
+<td><a href="https://data.cityofnewyork.us/Social-Services/311-Service-Requests-from-2020-to-Present/erm2-nwe9/about_data">311
 Service Requests</a></td>
 <td>Every HEAT/HOT WATER complaint created in six heating seasons,
 October 2020 to May 2026: 1,484,133 records, with dates, ZIP code,
 building ID, and HPD’s closing message</td>
 </tr>
 <tr class="even">
-<td><a
-href="https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily">NOAA
+<td><a href="https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily">NOAA
 daily weather</a></td>
 <td>Daily minimum and maximum temperature at Central Park</td>
 </tr>
@@ -560,18 +229,18 @@ models that answer each question.</p>
 <h2>Exploratory analysis</h2>
 <div id="complaints-and-temperature-by-season" class="section level3">
 <h3>Complaints and temperature by season</h3>
-<pre class="r"><code>season_totals |&gt;
-  ggplot(aes(x = season, y = complaints, fill = season == &quot;2025-26&quot;)) +
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>season_totals |&gt;
+  ggplot(aes(x = season, y = complaints, fill = season == "2025-26")) +
   geom_col(width = 0.8) +
   geom_text(aes(label = num(complaints)), vjust = -0.4, size = 3.5) +
-  scale_fill_manual(values = c(&quot;FALSE&quot; = &quot;#4682B4&quot;, &quot;TRUE&quot; = &quot;#b85c38&quot;), guide = &quot;none&quot;) +
+  scale_fill_manual(values = c("FALSE" = "#4682B4", "TRUE" = "#b85c38"), guide = "none") +
   scale_y_continuous(labels = scales::comma, expand = expansion(mult = c(0, 0.12))) +
   labs(
-    title = &quot;Heat and hot water complaints by heating season&quot;,
+    title = "Heat and hot water complaints by heating season",
     x = NULL,
-    y = &quot;Complaints&quot;)</code></pre>
-<p><img src="report_files/figure-html/season-totals-1.png" alt="" width="100%" style="display: block; margin: auto;" /></p>
-<pre class="r"><code>season_weather =
+    y = "Complaints")</code></pre></details>
+<p><img src="report_files/figure-html/season-totals-1.png" alt="" width="100%" style="display: block; margin: auto;"></p>
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>season_weather =
   rq1_daily |&gt;
   group_by(season) |&gt;
   summarize(
@@ -584,8 +253,8 @@ season_weather |&gt;
     complaints = num(complaints),
     mean_low = dec(mean_low, 1)) |&gt;
   knitr::kable(
-    col.names = c(&quot;Season&quot;, &quot;Complaints&quot;, &quot;Average daily low (°F)&quot;, &quot;Days at or below 32°F&quot;),
-    align = &quot;lrrr&quot;)</code></pre>
+    col.names = c("Season", "Complaints", "Average daily low (°F)", "Days at or below 32°F"),
+    align = "lrrr")</code></pre></details>
 <table>
 <thead>
 <tr class="header">
@@ -648,19 +317,19 @@ complaints, which is in the next section.</p>
 </div>
 <div id="where-complaints-come-from" class="section level3">
 <h3>Where complaints come from</h3>
-<pre class="r"><code>nyc_zcta |&gt;
-  left_join(rq2_zcta, by = &quot;zcta&quot;) |&gt;
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>nyc_zcta |&gt;
+  left_join(rq2_zcta, by = "zcta") |&gt;
   ggplot() +
-  geom_sf(aes(fill = rate), color = &quot;white&quot;, linewidth = 0.1) +
+  geom_sf(aes(fill = rate), color = "white", linewidth = 0.1) +
   scale_fill_viridis_c(
-    option = &quot;magma&quot;, direction = -1, trans = &quot;sqrt&quot;,
-    breaks = c(10, 50, 100, 200, 300), na.value = &quot;grey90&quot;) +
+    option = "magma", direction = -1, trans = "sqrt",
+    breaks = c(10, 50, 100, 200, 300), na.value = "grey90") +
   theme_void(base_size = 13) +
-  theme(legend.position = &quot;bottom&quot;, legend.key.width = unit(1.5, &quot;cm&quot;)) +
+  theme(legend.position = "bottom", legend.key.width = unit(1.5, "cm")) +
   labs(
-    title = &quot;Heat complaints per 1,000 renter households per season&quot;,
-    fill = NULL)</code></pre>
-<p><img src="report_files/figure-html/map-1.png" alt="" width="100%" style="display: block; margin: auto;" /></p>
+    title = "Heat complaints per 1,000 renter households per season",
+    fill = NULL)</code></pre></details>
+<p><img src="report_files/figure-html/map-1.png" alt="" width="100%" style="display: block; margin: auto;"></p>
 <div class="note">
 <p>Average over six heating seasons, by ZCTA. Grey areas are not in the
 analysis. An interactive version is on the <a href="rq2.html">inequality
@@ -731,23 +400,23 @@ analysis</a>.</p>
 <p>To compare similar complaints, we fit logistic models for each
 outcome with neighborhood income group as the main predictor, and
 converted the results into predicted shares for each income group.</p>
-<pre class="r"><code>rq3_predicted |&gt;
-  filter(outcome %in% c(&quot;closed_3d&quot;, &quot;repeat_14d&quot;)) |&gt;
+<details class="codefold"><summary>Show R code</summary><pre class="r"><code>rq3_predicted |&gt;
+  filter(outcome %in% c("closed_3d", "repeat_14d")) |&gt;
   mutate(
     outcome = recode(outcome,
-      closed_3d = &quot;Closed within 3 days&quot;,
-      repeat_14d = &quot;Another complaint from the building within 14 days&quot;)) |&gt;
+      closed_3d = "Closed within 3 days",
+      repeat_14d = "Another complaint from the building within 14 days")) |&gt;
   ggplot(aes(x = income_q, y = predicted, fill = income_q)) +
   geom_col(width = 0.75) +
   geom_text(aes(label = pct(predicted)), vjust = -0.4, size = 3.5) +
   facet_wrap(~ fct_rev(outcome)) +
-  scale_fill_viridis_d(end = 0.9, guide = &quot;none&quot;) +
+  scale_fill_viridis_d(end = 0.9, guide = "none") +
   scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
   labs(
-    title = &quot;Adjusted share of complaints, by neighborhood income group&quot;,
-    x = &quot;Income quintile of the ZCTA&quot;,
-    y = NULL)</code></pre>
-<p><img src="report_files/figure-html/handling-1.png" alt="" width="100%" style="display: block; margin: auto;" /></p>
+    title = "Adjusted share of complaints, by neighborhood income group",
+    x = "Income quintile of the ZCTA",
+    y = NULL)</code></pre></details>
+<p><img src="report_files/figure-html/handling-1.png" alt="" width="100%" style="display: block; margin: auto;"></p>
 <div class="note">
 <p>Predicted shares from logistic models that adjust for season, month,
 complaint scope, problem type, borough, filing channel, and building
@@ -830,94 +499,18 @@ analysis.</p>
 </div>
 <div id="reproducibility" class="section level2">
 <h2>Reproducibility</h2>
-<p>All code is in the <a
-href="https://github.com/KrisePeng/P8105_Final_Project">project
+<p>All code is in the <a href="https://github.com/KrisePeng/P8105_Final_Project">project
 repository</a>; its README gives the order in which the files are run.
 Numbers on this page for temperature and complaint handling are taken
 from those pages as of December 9, 2026; the figures and the inequality
 results are computed from the result files in the repository.</p>
 </div>
-
-
-
+<div class="next">
+<a href="index.html">← Home</a><a href="about.html">About →</a>
+</div></article>
 </div>
-</div>
-
-</div>
-
-<script>
-
-// add bootstrap table styles to pandoc tables
-function bootstrapStylePandocTables() {
-  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
-}
-$(document).ready(function () {
-  bootstrapStylePandocTables();
-});
-
-
-</script>
-
-<!-- tabsets -->
-
-<script>
-$(document).ready(function () {
-  window.buildTabsets("TOC");
-});
-
-$(document).ready(function () {
-  $('.tabset-dropdown > .nav-tabs > li').click(function () {
-    $(this).parent().toggleClass('nav-tabs-open');
-  });
-});
-</script>
-
-<!-- code folding -->
-<script>
-$(document).ready(function () {
-  window.initializeCodeFolding("hide" === "show");
-});
-</script>
-
-<script>
-$(document).ready(function ()  {
-
-    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
-    $('.unlisted.unnumbered').addClass('toc-ignore')
-
-    // move toc-ignore selectors from section div to header
-    $('div.section.toc-ignore')
-        .removeClass('toc-ignore')
-        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
-
-    // establish options
-    var options = {
-      selectors: "h1,h2,h3",
-      theme: "bootstrap3",
-      context: '.toc-content',
-      hashGenerator: function (text) {
-        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
-      },
-      ignoreSelector: ".toc-ignore",
-      scrollTo: 0
-    };
-    options.showAndHide = true;
-    options.smoothScroll = true;
-
-    // tocify
-    var toc = $("#TOC").tocify(options).data("toc-tocify");
-});
-</script>
-
-<!-- dynamically load mathjax for compatibility with self-contained -->
-<script>
-  (function () {
-    var script = document.createElement("script");
-    script.type = "text/javascript";
-    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
-    document.getElementsByTagName("head")[0].appendChild(script);
-  })();
-</script>
-
+<script>document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('script[type="application/json"][data-for]').forEach(s=>{let el=document.getElementById(s.dataset.for);if(!el||!el.classList.contains('plotly'))return;try{let v=JSON.parse(s.textContent).x;Plotly.newPlot(el,v.data,v.layout,{...v.config,responsive:true});}catch(e){el.textContent='Interactive figure unavailable in preview.';}})});</script></main><footer class="wrap foot"><b>Cold Apartments</b><span>Columbia University · Mailman School of Public Health · P8105</span><a href="about.html">About the project →</a><a class="back-top" href="#main-content">Back to top ↑</a><div class="v8-footerlinks">
+<a href="report.html">Full Report</a><a href="about.html">About the Team</a><a href="methods.html">Data Sources</a><a href="https://github.com/KrisePeng/P8105_Final_Project">GitHub ↗</a>
+</div></footer><script src="page-tools.js"></script>
 </body>
 </html>
