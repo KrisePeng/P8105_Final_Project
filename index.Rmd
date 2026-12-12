@@ -6,6 +6,70 @@ output:
     code_folding: none
 ---
 
+```{css, echo=FALSE}
+h2 { color: #1f3a5f; margin-top: 1.8em; padding-bottom: 6px; border-bottom: 1px solid #e3e8ef; }
+.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0 18px; }
+.kpi { background: #f5f7fa; border-top: 3px solid #1f3a5f; padding: 12px 14px; border-radius: 4px; }
+.kpi p { margin: 0; }
+.kpi-value { display: block; font-size: 1.55em; font-weight: 700; color: #1f3a5f; line-height: 1.2; }
+.kpi-label { display: block; font-size: .85em; color: #4a5568; margin-top: 4px; line-height: 1.35; }
+.link-row { margin: 0 0 8px; }
+.link-row .btn { margin: 0 8px 8px 0; }
+.fig-title { font-weight: 700; color: #1f3a5f; margin: 22px 0 4px; }
+.fig-title p, .note p { margin: 0; }
+.note { color: #5f6b7a; font-size: .88em; margin: 2px 0 16px; }
+.team-line { line-height: 1.8; }
+@media (max-width: 991px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+```
+
+```{r setup, include = FALSE}
+library(tidyverse)
+library(sf)
+library(plotly)
+
+knitr::opts_chunk$set(
+  echo = FALSE, message = FALSE, warning = FALSE,
+  fig.width = 9, fig.height = 6.5, out.width = "100%")
+
+processed_dir = here::here("Data processing", "data", "processed")
+
+num = function(x) scales::comma(round(x))
+pct = function(x) scales::percent(x, accuracy = 1)
+
+# Daily complaints (RQ1 data), summed by heating season
+season_totals =
+  read_csv(file.path(processed_dir, "rq1_daily.csv")) |>
+  group_by(season) |>
+  summarize(complaints = sum(complaints, na.rm = TRUE))
+
+# Complaints and renter households by ZCTA (RQ2 data)
+rq2_zcta =
+  read_csv(file.path(processed_dir, "rq2_zcta.csv"), col_types = cols(zcta = col_character()))
+
+nyc_zcta = st_read(file.path(processed_dir, "nyc_zcta.geojson"), quiet = TRUE)
+
+# Share of complaints and renters in the ten ZCTAs with the highest rates
+top10 =
+  rq2_zcta |>
+  arrange(desc(rate)) |>
+  mutate(
+    rank = row_number(),
+    share_complaints = cumsum(complaints) / sum(complaints),
+    share_renters = cumsum(renter_hh) / sum(renter_hh)) |>
+  filter(rank == 10)
+
+# Complaints per renter household by income quintile of the ZCTA
+income_rates =
+  rq2_zcta |>
+  group_by(income_q) |>
+  summarize(rate = sum(complaints) / sum(renter_hh))
+
+q1_vs_q5 =
+  income_rates$rate[income_rates$income_q == "Q1 (lowest)"] /
+  income_rates$rate[income_rates$income_q == "Q5 (highest)"]
+```
+
 <!-- Replace VIDEO_ID with the YouTube video ID of our screencast -->
 <!--
 <iframe width="560" height="315" src="https://www.youtube.com/embed/VIDEO_ID" frameborder="0" allowfullscreen></iframe>
@@ -13,11 +77,76 @@ output:
 
 *Screencast coming soon.*
 
+:::: {.kpi-grid}
+::: {.kpi}
+[`r num(sum(season_totals$complaints))`]{.kpi-value}
+
+[heat and hot water complaints to 311, October 2020 to May 2026]{.kpi-label}
+:::
+
+::: {.kpi}
+[`r num(last(season_totals$complaints))`]{.kpi-value}
+
+[complaints in 2025-26, the most of the six heating seasons]{.kpi-label}
+:::
+
+::: {.kpi}
+[`r pct(top10$share_complaints)`]{.kpi-value}
+
+[of complaints come from 10 neighborhoods with `r pct(top10$share_renters)` of renter households]{.kpi-label}
+:::
+
+::: {.kpi}
+[`r format(round(q1_vs_q5, 1), nsmall = 1)` times]{.kpi-value}
+
+[as many complaints per renter household in the lowest-income neighborhoods as in the highest]{.kpi-label}
+:::
+::::
+
+::: {.link-row}
+[Read the report](report.html){.btn .btn-primary} [Explore the dashboard](dashboard.html){.btn .btn-primary} [<span class="fa fa-github"></span> Code and data on GitHub](https://github.com/KrisePeng/P8105_Final_Project){.btn .btn-default}
+:::
+
 ## Why this matters
 
 New York City law requires landlords to keep apartments at least 68°F during the day (when it is below 55°F outside) and 62°F at night from October 1 through May 31. Even so, New Yorkers filed about 1.48 million heat and hot water complaints to 311 over the last six heating seasons, and the 2025-26 season set a record. Living in a cold apartment is a form of energy insecurity, which has been linked to respiratory, mental health, and cardiovascular conditions ([Siegel et al., 2024](https://doi.org/10.1377/hlthaff.2023.01052)).
 
 Complaint counts alone do not tell the full story. A spike can reflect cold weather, differences between neighborhoods, or how complaints are handled. We look at all three.
+
+::: {.fig-title}
+Heat complaints per 1,000 renter households per season, by ZCTA (interactive)
+:::
+
+```{r map}
+map_df =
+  nyc_zcta |>
+  left_join(rq2_zcta, by = "zcta") |>
+  mutate(
+    label = if_else(
+      is.na(rate),
+      str_c("ZCTA ", zcta, "<br>Not in the analysis"),
+      str_c(
+        "ZCTA ", zcta, " (", borough, ")",
+        "<br>", round(rate), " complaints per 1,000 renter households per season",
+        "<br>Poverty rate: ", pct(poverty_rate))))
+
+map_plot =
+  map_df |>
+  ggplot() +
+  geom_sf(aes(fill = rate, text = label), color = "white", linewidth = 0.1) +
+  scale_fill_viridis_c(
+    option = "magma", direction = -1, trans = "sqrt",
+    breaks = c(10, 50, 100, 200, 300), na.value = "grey90") +
+  theme_void() +
+  labs(fill = "Rate")
+
+ggplotly(map_plot, tooltip = "text") |>
+  style(hoveron = "fills")
+```
+
+::: {.note}
+Hover over a neighborhood for details. Rates are averaged over the six heating seasons; grey areas are not in the analysis. More maps and the models are on the [inequality page](rq2.html).
+:::
 
 ## Our questions
 
@@ -26,12 +155,6 @@ Complaint counts alone do not tell the full story. A spike can reflect cold weat
 3. **[Complaint handling](rq3.html):** Are complaints from lower-income neighborhoods closed more slowly, or more often without an inspection result?
 
 ## What we found
-
-<img src="report_files/figure-html/map-1.png" alt="Map of New York City ZIP Code Tabulation Areas shaded by heat complaints per 1,000 renter households per season, highest in the Bronx and Upper Manhattan" style="width: 100%;">
-
-::: {style="color: #5f6b7a; font-size: .88em; margin: 2px 0 16px;"}
-Heat complaints per 1,000 renter households per season in each ZCTA, averaged over the six heating seasons. Grey areas are not in the analysis. An interactive version is on the [inequality page](rq2.html).
-:::
 
 - **Weather explains much of the 2025-26 spike, but not all of it.** A model using temperature alone predicted 298,374 complaints for 2025-26; 341,824 were recorded. Colder weather reproduced about two thirds of the increase over the previous season, and almost all of the remaining gap arose in October and November.
 - **Complaints are concentrated in a few neighborhoods with poorer residents and older buildings.** Ten ZCTAs in the Bronx and Upper Manhattan have 9% of the city's renter households and 21% of its complaints. Complaint rates are about 1.9 times as high where 20-30% of people are in poverty as where under 10% are, and 17% higher for every 10 points more housing units built before 1940.
@@ -47,3 +170,13 @@ The [project report](report.html) brings the three questions together, and the [
 - [NYC PLUTO](https://data.cityofnewyork.us/d/64uk-42ks): residential units and year built for every tax lot
 
 All code is on [GitHub](https://github.com/KrisePeng/P8105_Final_Project).
+
+## The team
+
+::: {.team-line}
+Zhenghong Chen (zc2959) · Xinyan Xu (xx2554) · Changshen Chen (cc5604) · Yan Peng (yp2846) · Tianqing Wang (tw3131)
+:::
+
+::: {.note}
+Complaint-rate maps and income-group colors use viridis color scales, and closure types on the complaint handling page use the Okabe-Ito palette; both are designed to stay readable for people with common forms of color blindness. P8105 Data Science I, Columbia University Mailman School of Public Health, Fall 2026.
+:::
